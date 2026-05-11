@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Danh mục sản phẩm</title>
+
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="container header-top">
+
+<div class="logo">
+  <a href="index.html">
+    <img src="assets/Images/logo HS-54-54.png" alt="">
+  </a>
+</div>
+
+<div class="search-box">
+  
+  <!-- MENU -->
+  <div class="menu-btn">☰ Danh mục</div>
+
+  <!-- INPUT -->
+  <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." />
+  <!-- KẾT QUẢ TÌM KIẾM -->
+   <!-- LOAD DATA TRƯỚC -->
+<script src="assets/js/products.js"></script>
+
+<!-- SAU ĐÓ MỚI SEARCH -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const searchInput = document.getElementById("searchInput");
+const resultBox = document.getElementById("searchResults");
+
+function formatPrice(price) {
+  return price.toLocaleString("vi-VN") + "đ";
+}
+
+function removeVietnameseTones(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+}
+
+function debounce(func, delay = 300) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), delay);
+  };
+}
+
+const handleSearch = debounce(function () {
+  let keyword = searchInput.value.trim();
+  let keywordConvert = removeVietnameseTones(keyword);
+
+  resultBox.innerHTML = "";
+
+  if (keyword === "") {
+    resultBox.style.display = "none";
+    return;
+  }
+
+  let count = 0;
+
+  productsData.forEach(product => {
+    if (count >= 5) return;
+
+    let nameConvert = removeVietnameseTones(product.name);
+
+    if (nameConvert.includes(keywordConvert)) {
+      count++;
+
+      resultBox.innerHTML += `
+        <div class="search-item" onclick="window.location.href='${product.link}'">
+          <img src="${product.img}">
+          <div class="search-info">
+            <h4>${product.name}</h4>
+            <div class="price">${formatPrice(product.price)}</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  if (count === 0) {
+    resultBox.innerHTML = `<div class="search-item">Không tìm thấy</div>`;
+  }
+
+  resultBox.style.display = "block";
+}, 250);
+
+searchInput.addEventListener("input", handleSearch);
+
+});
+</script>
+  <div id="searchResults" class="search-results"></div>
+  <!-- GIỎ HÀNG -->
+<div class="cart-btn" onclick="window.location.href='cart.html'">
+  <i class="fa-solid fa-cart-shopping"></i>
+  <span class="cart-count">0</span>
+</div>
+
+</div>
+
+<script>
+document.querySelector(".menu-btn").onclick = () => {
+  alert("Mở menu ở đây (sau này bạn làm sidebar)");
+};
+
+document.querySelector(".cart-btn").onclick = () => {
+  window.location.href = "cart.html"; // link giỏ hàng
+};
+
+
+
+</script>
+
+    <div class="header-actions">
+
+  <div class="action-item phone">
+    <span class="icon">📞</span>
+    <div>
+      <small>Gọi mua</small>
+      <b>0366.048.028</b>
+    </div>
+  </div>
+<div class="login-btn" onclick="openLogin()">
+  <i class="fa-regular fa-user"></i>
+  <span>Đăng nhập</span>
+</div>
+</div>
+  </div>
+</header>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+const menuBtn = document.querySelector(".menu-btn");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+menuBtn.onclick = () => {
+  sidebar.classList.add("open");
+  sidebarOverlay.classList.add("show");
+};
+
+sidebarOverlay.onclick = () => {
+  sidebar.classList.remove("open");
+  sidebarOverlay.classList.remove("show");
+};
+</script>
+
+</div>
+  </div>
+
+  <nav class="nav">
+    <div class="container">
+    <a href="vattudienlanh.html">VẬT TƯ ĐIỆN LẠNH</a>
+    <a href="hukan.html">HUKAN</a>
+    <a href="category.html">RẠNG ĐÔNG</a>
+    <a href="category.html">VALUE</a>
+    <a href="category.html">ZEALSUN</a>
+    </div>
+  </nav>
+</header>
+
+
+<div class="overlay" id="fabOverlay"></div>
+
+<!-- MAIN CATEGORY -->
+<section class="category-page">
+  <div class="container">
+
+    <!-- breadcrumb -->
+    <div class="breadcrumb">
+      <a href="index.html">Trang chủ</a> > <span>VẬT TƯ MÁY LẠNH</span>
+    </div>
+
+    <div class="category-layout no-sidebar">
+
+      <!-- PRODUCT LIST -->
+<section class="products">
+
+  <div class="section-header">
+    <h2 class="section-title">VẬT TƯ ĐIỆN LẠNH</h2>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tất cả</button>
+    <button class="filter-btn" data-filter="low">Giá thấp</button>
+    <button class="filter-btn" data-filter="high">Giá cao</button>
+    <button class="filter-btn" data-filter="new">Sản phẩm mới</button>
+  </div>
+
+  <!-- SẢN PHẨM -->
+  <section class="products">
+  <div class="container">
+      <!-- HEADER MỚI -->
+
+    <div class="product-grid">
+      <div class="product-card" data-name="Dầu Nhớt Lạnh R134A (500ML)">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=1">
+    <img src="assets/Images/Dau Nhot Lanh.png" alt="">
+    <h3>Dầu Nhớt Lạnh R134A (500ML)</h3>
+    <div class="price-box">
+  <span class="old-price">107.000đ</span>
+  <span class="new-price">77.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Dầu Nhớt Gấu Trắng EMKARATE RI68H">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=2">
+    <img src="assets/Images/Dau Nhot.png" alt="">
+    <h3>Dầu Nhớt Gấu Trắng EMKARATE RI68H <br>(1 LÍT)</h3>
+    <div class="price-box">
+  <span class="old-price">112.000đ</span>
+  <span class="new-price">80.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Biến Áp Đổi Nguồn WIN 110V 30A">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=3">
+    <img src="assets/Images/BienAp.png" alt="">
+    <h3>Biến Áp Đổi Nguồn WIN 110V 30A</h3>
+    <div class="price-box">
+  <span class="old-price">665.000đ</span>
+  <span class="new-price">475.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Dầu Nhớt Lạnh Chuyên Dụng R600A-R12-R22-R152-R406">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=4">
+    <img src="assets/Images/Dau R600A.png" alt="">
+    <h3>Dầu Nhớt Lạnh Chuyên Dụng R600A-R12-R22-R152-R406</h3>
+    <div class="price-box">
+  <span class="old-price">112.000đ</span>
+  <span class="new-price">80.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="[3 Cuộn] Cuộn Si Quấn Ống Đồng Cho Máy Lạnh">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=5">
+    <img src="assets/Images/Cuon Si Quan.png" alt="">
+    <h3>[3 Cuộn] Cuộn Si Quấn Ống Đồng Cho Máy Lạnh"</h3>
+    <div class="price-box">
+  <span class="old-price">45.000đ</span>
+  <span class="new-price">30.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Bộ Ty Treo Lồng Máy Giặc TOSHIBA 58.5cm, 60cm, 62.5cm, 64cm">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=6">
+    <img src="assets/Images/Ty Treo.png" alt="">
+    <h3>Bộ Ty Treo Lồng Máy Giặc TOSHIBA 58.5cm, 60cm, 62.5cm, 64cm</h3>
+    <div class="price-box">
+  <span class="old-price">224.000đ</span>
+  <span class="new-price">LIÊN HỆ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Nhiệt Kế Điện Tử Chữ Nhật DS-1">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=7">
+    <img src="assets/Images/NhietKe.png" alt="">
+    <h3>Nhiệt Kế Điện Tử Chữ Nhật DS-1</h3>
+    <div class="price-box">
+  <span class="old-price">84.000đ</span>
+  <span class="new-price">60.000đ</span>
+</div>
+  </a>
+
+ <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="GAS Lạnh EUROPE Các Loại R600A, R32, R34. R134A, R410A. R417A/R22">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=8">
+    <img src="assets/Images/GAS LANH.png" alt="">
+    <h3>GAS Lạnh EUROPE Các Loại R600A, R32, R34. R134A, R410A. R417A/R22</h3>
+    <div class="price-box">
+  <span class="old-price">1.990.000đ</span>
+  <span class="new-price">LIÊN HỆ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Van Khóa Gas Chống Bỏng HONGSEN R22, R410">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=9">
+    <img src="assets/Images/Van Khoa-27.png" alt="">
+    <h3>Van Khóa Gas Chống Bỏng HONGSEN R22, R410</h3>
+    <div class="price-box">
+  <span class="old-price">150.000đ</span>
+  <span class="new-price">103.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Cây Nạo Ống Đồng BAVIA từ 6 - 16mm">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=10">
+    <img src="assets/Images/CayNao.png" alt="">
+    <h3>Cây Nạo Ống Đồng BAVIA từ 6 - 16mm</h3>
+    <div class="price-box">
+  <span class="old-price">203.000đ</span>
+  <span class="new-price">145.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Que Hàn Đồng Mỹ HARRIS Dài 45,7cm - (Bán Theo Que)">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=11">
+    <img src="assets/Images/QueHan.png" alt="">
+    <h3>Que Hàn Đồng Mỹ HARRIS Dài 45,7cm - (Bán Theo Que) </h3>
+    <div class="price-box">
+  <span class="old-price">24.000đ/que</span>
+  <span class="new-price">17.000đ/que</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Thục Máy Giặc Giảm Chấn SAMSUNG, LG, PANA,... Cửa Ngang">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=12">
+    <img src="assets/Images/ThucMayGiac SS,LG NG.png" alt="">
+    <h3>Thụt Máy Giặc Giảm Chấn SAMSUNG, LG, PANA,... Cửa Ngang</h3>
+    <div class="price-box">
+  <span class="old-price">63.000đ</span>
+  <span class="new-price">45.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Thụt Máy Giặc Giảm Chấn TOSHIBA Cửa Ngang">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=13">
+    <img src="assets/Images/ThucGiamChanToshiba.png" alt="">
+    <h3>Thụt Máy Giặc Giảm Chấn TOSHIBA Cửa Ngang</h3>
+    <div class="price-box">
+  <span class="old-price">105.000đ</span>
+  <span class="new-price">75.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Thục Máy Giặc Giảm Chấn Electrolux (7-9Kg) Cửa Ngang">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=14">
+    <img src="assets/Images/ThucGiamChanElec.png" alt="">
+    <h3>Thụt Máy Giặc Giảm Chấn Electrolux (7-9Kg) Cửa Ngang</h3>
+    <div class="price-box">
+  <span class="old-price">105.000đ</span>
+  <span class="new-price">75.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card" data-name="Thang Nhôm Rút Lồng Đa Năng Ameca AMC-MB44">
+        <span class="discount-badge">-30%</span>
+  <a href="product1.html?id=15">
+    <img src="assets/Images/ThangAmeca.png" alt="">
+    <h3>Thang Nhôm Rút Lồng Đa Năng Ameca AMC-MB44</h3>
+    <div class="price-box">
+  <span class="old-price">3.000.000đ</span>
+  <span class="new-price">2.600.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+    </div>
+    </div>
+    </div>
+  </section>
+  <!-- Mobile Menu -->
+<!-- FLOATING MENU MOBILE -->
+<div class="fab-container">
+  <div class="fab-button" id="fabBtn">☰</div>
+
+  <div class="fab-item item4">
+    <a href="https://zalo.me/0366048028" target="_blank">
+  <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/01/Logo-Zalo-Arc.png" width="50">
+    </a>
+</div>
+
+<div class="fab-item item3">
+  <a href="https://www.facebook.com/ienlanhhoangsang.2024" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/previews/018/930/698/original/facebook-logo-facebook-icon-transparent-free-png.png" width="80">
+  </a>
+</div>
+
+<div class="fab-item item2">
+  <a href="https://shopee.vn/donhathaosx?entryPoint=ShopBySearch&searchKeyword=hoang%20sang" target="_blank">
+    <img src="https://freelogopng.com/images/all_img/1656180674shopee-logo-transparent.png" width="50">
+  </a>
+</div>
+<div class="fab-item item1">
+  <a href="https://www.tiktok.com/@hoangsangreationpower" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/thumbnails/042/127/139/small_2x/square-tiktok-logo-on-a-transparent-background-free-png.png" width="65">
+  </a>
+</div>
+</div>
+
+<script>
+const fabBtn = document.getElementById("fabBtn");
+const fabContainer = document.querySelector(".fab-container");
+const fabOverlay = document.getElementById("fabOverlay");
+
+fabBtn.onclick = () => {
+  fabContainer.classList.toggle("open");
+  fabOverlay.classList.toggle("show");
+
+  fabBtn.innerText = fabContainer.classList.contains("open") ? "✕" : "☰";
+};
+
+fabOverlay.onclick = () => {
+  fabContainer.classList.remove("open");
+  fabOverlay.classList.remove("show");
+  fabBtn.innerText = "☰";
+};
+</script>
+<script src="assets/js/main.js"></script>
+<footer class="footer">
+  <div class="container footer-top">
+
+    <div class="footer-col">
+      <h4>Tổng đài hỗ trợ</h4>
+      <p>Gọi mua: <b>0366.048.028</b></p>
+      <p>Khiếu nại: <b>0366.048.028</b></p>
+      <p>Bảo hành: <b>0366.048.028</b></p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Về công ty</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Tuyển dụng</a>
+      <a href="#">Liên hệ</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Thông tin khác</h4>
+      <a href="#">Chính sách bảo hành</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">Hướng dẫn mua hàng</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kết nối</h4>
+      <div class="socials">
+        <span>Facebook</span>
+        <span>Shopee</span>
+        <span>Zalo</span>
+      </div>
+    </div>
+</div>
+  <div class="footer-bottom">
+    <p>© 2026 Vật Tư - Điện Lạnh Hoàng Sang</p>
+    <p>Địa chỉ: Đường Bình Giả, Phường Tân Thành, TP. Hồ Chính Minh - Việt Nam</p>
+  </div>
+</footer>
+
+<!-- NÚT MỞ LOGIN -->
+<button onclick="openLogin()">Đăng nhập</button>
+
+<!-- POPUP -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+
+    <span class="close-btn" onclick="closeLogin()">✕</span>
+
+<input type="text" id="loginUser" placeholder="Tên đăng nhập">
+<input type="password" id="loginPass" placeholder="Mật khẩu">
+
+    <div class="login-options">
+      <a href="#">Quên mật khẩu?</a>
+    </div>
+
+<div class="login-actions">
+  <button class="btn-login" onclick="handleLogin()">Đăng nhập</button>
+  <button class="btn-register" onclick="handleRegister()">Đăng ký</button>
+</div>
+<p id="loginMessage" style="color:red; font-size:13px;"></p>
+<div class="social-login google" onclick="loginGoogle()">
+  <img src="https://developers.google.com/identity/images/g-logo.png" width="20">
+   <span>Đăng nhập Google</span>
+    </div>
+</div>
+</div>
+
+</body>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="assets/js/auth.js"></script>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Danh mục sản phẩm</title>
+
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="container header-top">
+
+<div class="logo">
+  <a href="index.html">
+    <img src="assets/Images/logo HS-54-54.png" alt="">
+  </a>
+</div>
+
+<div class="search-box">
+  
+  <!-- MENU -->
+  <div class="menu-btn">☰ Danh mục</div>
+
+  <!-- INPUT -->
+  <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." />
+  <!-- KẾT QUẢ TÌM KIẾM -->
+   <!-- LOAD DATA TRƯỚC -->
+<script src="assets/js/products.js"></script>
+
+<!-- SAU ĐÓ MỚI SEARCH -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const searchInput = document.getElementById("searchInput");
+const resultBox = document.getElementById("searchResults");
+
+function formatPrice(price) {
+  return price.toLocaleString("vi-VN") + "đ";
+}
+
+function removeVietnameseTones(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+}
+
+function debounce(func, delay = 300) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), delay);
+  };
+}
+
+const handleSearch = debounce(function () {
+  let keyword = searchInput.value.trim();
+  let keywordConvert = removeVietnameseTones(keyword);
+
+  resultBox.innerHTML = "";
+
+  if (keyword === "") {
+    resultBox.style.display = "none";
+    return;
+  }
+
+  let count = 0;
+
+  productsData.forEach(product => {
+    if (count >= 5) return;
+
+    let nameConvert = removeVietnameseTones(product.name);
+
+    if (nameConvert.includes(keywordConvert)) {
+      count++;
+
+      resultBox.innerHTML += `
+        <div class="search-item" onclick="window.location.href='${product.link}'">
+          <img src="${product.img}">
+          <div class="search-info">
+            <h4>${product.name}</h4>
+            <div class="price">${formatPrice(product.price)}</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  if (count === 0) {
+    resultBox.innerHTML = `<div class="search-item">Không tìm thấy</div>`;
+  }
+
+  resultBox.style.display = "block";
+}, 250);
+
+searchInput.addEventListener("input", handleSearch);
+
+});
+</script>
+  <div id="searchResults" class="search-results"></div>
+  <!-- GIỎ HÀNG -->
+<div class="cart-btn" onclick="window.location.href='cart.html'">
+  <i class="fa-solid fa-cart-shopping"></i>
+  <span class="cart-count">0</span>
+</div>
+
+</div>
+
+<script>
+document.querySelector(".menu-btn").onclick = () => {
+  alert("Mở menu ở đây (sau này bạn làm sidebar)");
+};
+
+document.querySelector(".cart-btn").onclick = () => {
+  window.location.href = "cart.html"; // link giỏ hàng
+};
+
+
+
+</script>
+
+    <div class="header-actions">
+
+  <div class="action-item phone">
+    <span class="icon">📞</span>
+    <div>
+      <small>Gọi mua</small>
+      <b>0366.048.028</b>
+    </div>
+  </div>
+<div class="login-btn" onclick="openLogin()">
+  <i class="fa-regular fa-user"></i>
+  <span>Đăng nhập</span>
+</div>
+</div>
+
+</div>
+  </div>
+</header>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+const menuBtn = document.querySelector(".menu-btn");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+menuBtn.onclick = () => {
+  sidebar.classList.add("open");
+  sidebarOverlay.classList.add("show");
+};
+
+sidebarOverlay.onclick = () => {
+  sidebar.classList.remove("open");
+  sidebarOverlay.classList.remove("show");
+};
+</script>
+
+</div>
+  </div>
+
+  <nav class="nav">
+    <div class="container">
+    <a href="vattudienlanh.html">VẬT TƯ ĐIỆN LẠNH</a>
+    <a href="hukan.html">HUKAN</a>
+    <a href="category.html">RẠNG ĐÔNG</a>
+    <a href="category.html">VALUE</a>
+    <a href="category.html">ZEALSUN</a>
+    </div>
+  </nav>
+</header>
+
+
+<div class="overlay" id="overlay"></div>
+
+<!-- MAIN CATEGORY -->
+<section class="category-page">
+  <div class="container">
+
+    <!-- breadcrumb -->
+    <div class="breadcrumb">
+      <a href="index.html">Trang chủ</a> > <span>HUKAN</span>
+    </div>
+
+    <div class="category-layout no-sidebar">
+
+      <!-- PRODUCT LIST -->
+<section class="products">
+
+  <div class="section-header">
+    <h2 class="section-title">HUKAN</h2>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tất cả</button>
+    <button class="filter-btn" data-filter="low">Giá thấp</button>
+    <button class="filter-btn" data-filter="high">Giá cao</button>
+    <button class="filter-btn" data-filter="new">Sản phẩm mới</button>
+  </div>
+
+  <!-- SẢN PHẨM -->
+  <section class="products">
+  <div class="container">
+      <!-- HEADER MỚI -->
+
+    <div class="product-grid">
+      <div class="product-card">
+        <span class="discount-badge">-25%</span>
+  <a href="product2.html?id=1">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71sxk3lg5f43.webp" alt="">
+    <h3>Thân Máy Cưa Xích Pin 12 Inch HUKAN (GEN2 PRO) G1-C012BT</h3>
+    <div class="price-box">
+  <span class="old-price">1.612.000đ</span>
+  <span class="new-price">1.268.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-20%</span>
+  <a href="product2.html?id=2">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70eq6op72naf.webp" alt="">
+    <h3>Máy bơm tăng áp mini HUKAN G1-B001TB, Công suất 80w, Đầu ra 1/2 inch, Lưu lượng 30l/phút<br>(1 LÍT)</h3>
+    <div class="price-box">
+  <span class="old-price">931.000đ</span>
+  <span class="new-price">776.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-5%</span>
+  <a href="product2.html?id=3">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71h6niehvs71.webp" alt="">
+    <h3>Máy rửa xe chỉnh áp HUKAN G2-RX3000, Công suất 3000W, Lưu lượng lớn 12L/p, Công Tắc Chống Giật<br> WIN <br> 110V 30A</h3>
+    <div class="price-box">
+  <span class="old-price">2.936.000đ</span>
+  <span class="new-price">2.830.800đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-20%</span>
+  <a href="product2.html?id=4">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm1tuq9fynsy72.webp" alt="">
+    <h3>Thân máy thổi phản lực HUKAN G2TPL-F1 (chưa bao gồm pin và sạc)</h3>
+    <div class="price-box">
+  <span class="old-price">1.060.000đ</span>
+  <span class="new-price">738.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-5%</span>
+  <a href="product2.html?id=5">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f7veztypue5.webp" alt="">
+    <h3>Máy bơm hơi pin HUKAN G2-BHP2120, 120W Nặng 940gram, Áp suất tối đa 120 psi CHÍNH HÃNG"</h3>
+    <div class="price-box">
+  <span class="old-price">819.000đ</span>
+  <span class="new-price">776.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-30%</span>
+  <a href="product2.html?id=6">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjkmn2148f@resize_w450_nl.webp" alt="">
+    <h3>Trọn bộ phụ kiện mũi vít đa năng HUKAN G1-BPK043 (43 chi tiết)</h3>
+    <div class="price-box">
+  <span class="old-price">450.000đ</span>
+  <span class="new-price">317.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-20%</span>
+  <a href="product2.html?id=7">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjn9y56v91a.webp" alt="">
+    <h3>Đế sạc Hukan G2-ADT21015, Công suất 1.5A có quạt tản nhiệt - Chân phổ thông</h3>
+    <div class="price-box">
+  <span class="old-price">206.000đ</span>
+  <span class="new-price">172.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-20%</span>
+  <a href="product2.html?id=8">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5scrwnzls001.webp" alt="">
+    <h3>Bộ Phụ Kiện Mũi Vít Đa Năng HUKAN 15 Chi Tiết - G1-BPK015</h3>
+    <div class="price-box">
+  <span class="old-price">349.000đ</span>
+  <span class="new-price">291.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=9">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieupbmmjutd3.webp" alt="">
+    <h3>Thân Máy Khoan Bê Tông Mini HUKAN 2 Chức Năng G1-KBC17 – 21V, Lực Đập 1.7J, (Chưa bao gồm PIN và sạc)<br> R22, R410</h3>
+    <div class="price-box">
+  <span class="old-price">979.000đ</span>
+  <span class="new-price">819.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-15%</span>
+  <a href="product2.html?id=10">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbijj8flw54.webp" alt="">
+    <h3>Thân Máy Khoan 13mm HUKAN GEN3 G3-F165AT - 2 Chức Năng Khoan, Vít - Lực Siết 165N.m - Anti Kickback - Tạo Xung - 2 Tốc Độ</h3>
+    <div class="price-box">
+  <span class="old-price">2.260.000đ</span>
+  <span class="new-price">1.990.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=11">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gahhjq61477.webp" alt="">
+    <h3>Quạt gió dùng pin HUKAN G1-QCT08, 2 Cấp độ 200w, Cánh 22mm 2 ổ cắm USB Chỉnh 90 độ lên xuống ( thân máy chưa có pin sạc)</h3>
+    <div class="price-box">
+  <span class="old-price">305.000đ</span>
+  <span class="new-price">270.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=12">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ff9aj4q33e7.webp" alt="">
+    <h3>Dây rửa xe áp lực cao HUKAN G1-DR15, Dài 15 mét - Đầu nối M22 x 1.5mm - Chống ngập, Chống rò</h3>
+    <div class="price-box">
+  <span class="old-price">262.000đ</span>
+  <span class="new-price">226.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-15%</span>
+  <a href="product2.html?id=13">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xb9sj9qn8e.webp" alt="">
+    <h3>Máy chuyên vít trượt pin HUKAN G1-CVT345, Không chổi than, Lực siết 45Nm, 23 Cấp trượt</h3>
+    <div class="price-box">
+  <span class="old-price">880.000đ</span>
+  <span class="new-price">759.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-15%</span>
+  <a href="product2.html?id=14">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm7039jjx5abe8.webp" alt="">
+    <h3>Thân Máy Cưa Xích Pin 12 Inch HUKAN (GEN1) G1-C012BT | Công suất 1100W, 21V, Động Cơ Không Chổi Than, Tốc độ: 3000V/P</h3>
+    <div class="price-box">
+  <span class="old-price">845.000đ</span>
+  <span class="new-price">726.000đ</span>
+</div>
+  </a>
+
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=15">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmiegetobvgke3.webp" alt="">
+    <h3>Khoan bê tông Pin 21V Hukan G1-KBT2707 (chưa Pin & Sạc)</h3>
+    <div class="price-box">
+  <span class="old-price">1.490.000đ</span>
+  <span class="new-price">1.290.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=16">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gozqobdabcf.webp" alt="">
+    <h3>Máy chuyên vít búa cải tiến HUKAN G1-S230sive, Lực siết 230 - 260Nm MAX, 4 tốc độ, 4 chế độ (chưa bao gồm PIN)</h3>
+    <div class="price-box">
+  <span class="old-price">830.000đ</span>
+  <span class="new-price">717.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=17">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6y7avc8qgxdf.webp" alt="">
+    <h3>MÁY CƯA XÍCH PIN 12 INCH G1-CKD1203 (Không bao gồm PIN)</h3>
+    <div class="price-box">
+  <span class="old-price">1.379.000đ</span>
+  <span class="new-price">1.268.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=18">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6yve9gg7wic2.webp" alt="">
+    <h3>Máy Mài Pin Mini Hukan G2-C101MN (Gen 2), Động Cơ Không Chổi Than, 3 Cấp Tốc Độ 12000V/P</h3>
+    <div class="price-box">
+  <span class="old-price">960.000đ</span>
+  <span class="new-price">799.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=19">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqnsbcxkw89.webp" alt="">
+    <h3>Máy mài, Máy cắt pin Hukan G1-AG5700S, Chân pin phổ thông, 3 Cấp tốc độ, Động cơ Không chổi than</h3>
+    <div class="price-box">
+  <span class="old-price">796.000đ</span>
+  <span class="new-price">653.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+<div class="product-card">
+        <span class="discount-badge">-10%</span>
+  <a href="product2.html?id=20">
+    <img src="https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifvamxyuite2.webp" alt="">
+    <h3>Khoan pin HUKAN G3- Z1800 / 3 chức năng / Tắt mở anti_kickback /-Tạo xung / Lực siết 125Nm</h3>
+    <div class="price-box">
+  <span class="old-price">3.165.000đ</span>
+  <span class="new-price">2.990.000đ</span>
+</div>
+  </a>
+  <button onclick="window.location.href='checkout.html'">Mua ngay</button>
+</div>
+
+
+
+</div>
+</div>
+    </div>
+  </section>
+  <!-- Mobile Menu -->
+<!-- FLOATING MENU MOBILE -->
+<!-- FLOATING MENU MOBILE -->
+<div class="fab-container">
+  <div class="fab-button" id="fabBtn">☰</div>
+
+  <div class="fab-item item4">
+    <a href="https://zalo.me/0366048028" target="_blank">
+  <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/01/Logo-Zalo-Arc.png" width="50">
+    </a>
+</div>
+
+<div class="fab-item item3">
+  <a href="https://www.facebook.com/ienlanhhoangsang.2024" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/previews/018/930/698/original/facebook-logo-facebook-icon-transparent-free-png.png" width="80">
+  </a>
+</div>
+
+<div class="fab-item item2">
+  <a href="https://shopee.vn/donhathaosx?entryPoint=ShopBySearch&searchKeyword=hoang%20sang" target="_blank">
+    <img src="https://freelogopng.com/images/all_img/1656180674shopee-logo-transparent.png" width="50">
+  </a>
+</div>
+<div class="fab-item item1">
+  <a href="https://www.tiktok.com/@hoangsangreationpower" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/thumbnails/042/127/139/small_2x/square-tiktok-logo-on-a-transparent-background-free-png.png" width="65">
+  </a>
+</div>
+</div>
+
+<div class="overlay" id="fabOverlay"></div>
+
+<script>
+const fabBtn = document.getElementById("fabBtn");
+const fabContainer = document.querySelector(".fab-container");
+const fabOverlay = document.getElementById("fabOverlay");
+
+fabBtn.onclick = () => {
+  fabContainer.classList.toggle("open");
+  fabOverlay.classList.toggle("show");
+
+  fabBtn.innerText = fabContainer.classList.contains("open") ? "✕" : "☰";
+};
+
+fabOverlay.onclick = () => {
+  fabContainer.classList.remove("open");
+  fabOverlay.classList.remove("show");
+  fabBtn.innerText = "☰";
+};
+</script>
+
+<footer class="footer">
+  <div class="footer-top">
+
+    <div class="footer-col">
+      <h4>Tổng đài hỗ trợ</h4>
+      <p>Gọi mua: <b>0366.048.028</b></p>
+      <p>Khiếu nại: <b>0366.048.028</b></p>
+      <p>Bảo hành: <b>0366.048.028</b></p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Về công ty</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Tuyển dụng</a>
+      <a href="#">Liên hệ</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Thông tin khác</h4>
+      <a href="#">Chính sách bảo hành</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">Hướng dẫn mua hàng</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kết nối</h4>
+      <div class="socials">
+        <span>Facebook</span>
+        <span>Shopee</span>
+        <span>Zalo</span>
+      </div>
+    </div>
+
+  </div>
+</footer>
+  <!-- Mobile Menu -->
+<!-- FLOATING MENU MOBILE -->
+
+  <div class="footer-bottom">
+    <p>© 2026 Vật Tư - Điện Lạnh Hoàng Sang</p>
+    <p>Địa chỉ: Đường Bình Giả, Phường Tân Thành, TP. Hồ Chính Minh - Việt Nam</p>
+  </div>
+</footer>
+
+
+<script src="assets/js/main.js"></script>
+
+<!-- NÚT MỞ LOGIN -->
+<button onclick="openLogin()">Đăng nhập</button>
+
+<!-- POPUP -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+
+    <span class="close-btn" onclick="closeLogin()">✕</span>
+
+<input type="text" id="loginUser" placeholder="Tên đăng nhập">
+<input type="password" id="loginPass" placeholder="Mật khẩu">
+
+    <div class="login-options">
+      <a href="#">Quên mật khẩu?</a>
+    </div>
+
+<div class="login-actions">
+  <button class="btn-login" onclick="handleLogin()">Đăng nhập</button>
+  <button class="btn-register" onclick="handleRegister()">Đăng ký</button>
+</div>
+<p id="loginMessage" style="color:red; font-size:13px;"></p>
+<div class="social-login google" onclick="loginGoogle()">
+  <img src="https://developers.google.com/identity/images/g-logo.png" width="20">
+   <span>Đăng nhập Google</span>
+    </div>
+</div>
+</div>
+
+</body>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="assets/js/auth.js"></script>
+</html>

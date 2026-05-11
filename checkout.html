@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Thanh toán</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<header class="header">
+  <div class="container header-top">
+<div class="logo">
+  <a href="index.html">
+    <img src="assets/Images/logo HS-54-54.png" alt="">
+  </a>
+</div>
+
+
+
+<div class="search-box">  
+  <!-- MENU -->
+  <div class="menu-btn">☰ Danh mục</div>
+
+  <!-- INPUT -->
+  <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..." />
+  <!-- KẾT QUẢ TÌM KIẾM -->
+  <div id="searchResults" class="search-results"></div>
+  <!-- GIỎ HÀNG -->
+<div class="cart-btn" onclick="window.location.href='cart.html'">
+  <i class="fa-solid fa-cart-shopping"></i>
+  <span class="cart-count">0</span>
+</div>
+</div>
+<!-- LOAD DATA TRƯỚC -->
+<script src="assets/js/products.js"></script>
+
+<!-- SAU ĐÓ MỚI SEARCH -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const searchInput = document.getElementById("searchInput");
+const resultBox = document.getElementById("searchResults");
+
+function formatPrice(price) {
+  return price.toLocaleString("vi-VN") + "đ";
+}
+
+function removeVietnameseTones(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+}
+
+function debounce(func, delay = 300) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), delay);
+  };
+}
+
+const handleSearch = debounce(function () {
+  let keyword = searchInput.value.trim();
+  let keywordConvert = removeVietnameseTones(keyword);
+
+  resultBox.innerHTML = "";
+
+  if (keyword === "") {
+    resultBox.style.display = "none";
+    return;
+  }
+
+  let count = 0;
+
+  productsData.forEach(product => {
+    if (count >= 5) return;
+
+    let nameConvert = removeVietnameseTones(product.name);
+
+    if (nameConvert.includes(keywordConvert)) {
+      count++;
+
+      resultBox.innerHTML += `
+        <div class="search-item" onclick="window.location.href='${product.link}'">
+          <img src="${product.img}">
+          <div class="search-info">
+            <h4>${product.name}</h4>
+            <div class="price">${formatPrice(product.price)}</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  if (count === 0) {
+    resultBox.innerHTML = `<div class="search-item">Không tìm thấy</div>`;
+  }
+
+  resultBox.style.display = "block";
+}, 250);
+
+searchInput.addEventListener("input", handleSearch);
+
+});
+</script>
+
+<script>
+function addToCart() {
+  let count = localStorage.getItem("cartCount") || 0;
+  count++;
+  localStorage.setItem("cartCount", count);
+  updateCartCount(count);
+}
+
+function updateCartCount(count) {
+  document.querySelector(".cart-count").innerText = count;
+}
+
+// load lại vẫn giữ số
+document.addEventListener("DOMContentLoaded", () => {
+  let count = localStorage.getItem("cartCount") || 0;
+  updateCartCount(count);
+});
+</script>
+
+<script>
+document.querySelector(".menu-btn").onclick = () => {
+  alert("Mở menu ở đây (sau này bạn làm sidebar)");
+};
+
+document.querySelector(".cart-btn").onclick = () => {
+  window.location.href = "cart.html"; // link giỏ hàng
+};
+function openLogin() {
+  document.getElementById("loginOverlay").style.display = "flex";
+}
+
+function closeLogin() {
+  document.getElementById("loginOverlay").style.display = "none";
+}
+
+// click ra ngoài để đóng
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("loginOverlay").addEventListener("click", function(e) {
+    if (e.target === this) {
+      closeLogin();
+    }
+  });
+  });
+</script>
+
+    <div class="header-actions">
+
+  <div class="action-item phone">
+    <span class="icon">📞</span>
+    <div>
+      <small>Gọi mua</small>
+      <b>0366.048.028</b>
+    </div>
+  </div>
+
+<div class="login-btn" id="loginBtn" onclick="openLogin()">
+  <i class="fa-regular fa-user"></i>
+  <span>Đăng nhập</span>
+</div>
+
+<!-- AVATAR USER -->
+<div class="user-box" id="userBox" style="display:none;">
+  <img id="userAvatar" src="assets/Images/user.png">
+  <div class="user-dropdown" id="userDropdown">
+    <div onclick="goProfile()">Tài khoản</div>
+    <div onclick="goOrders()">Đơn hàng</div>
+    <div onclick="logout()">Đăng xuất</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+</div>
+</header>
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+const menuBtn = document.querySelector(".menu-btn");
+const sidebar = document.getElementById("sidebar");
+const sidebarOverlay = document.getElementById("sidebarOverlay");
+
+menuBtn.onclick = () => {
+  sidebar.classList.add("open");
+  sidebarOverlay.classList.add("show");
+};
+
+sidebarOverlay.onclick = () => {
+  sidebar.classList.remove("open");
+  sidebarOverlay.classList.remove("show");
+};
+</script>
+    <div class="header-actions">
+    </div>
+
+    <nav class="nav">
+  <div class="container">
+    <a href="vattudienlanh.html">VẬT TƯ ĐIỆN LẠNH</a>
+    <a href="hukan.html">HUKAN</a>
+    <a href="category.html">RẠNG ĐÔNG</a>
+    <a href="category.html">VALUE</a>
+    <a href="category.html">ZEALSUN</a>
+
+  </div>
+</nav>
+  </header>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#f5f5f5;
+}
+
+.checkout-container{
+  max-width:1200px;
+  margin:40px auto;
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:30px;
+  padding:0 15px;
+}
+
+.checkout-box{
+  background:#fff;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.checkout-box h2{
+  margin-bottom:20px;
+}
+
+.form-group{
+  margin-bottom:15px;
+}
+
+.form-group input,
+.form-group textarea{
+  width:100%;
+  padding:12px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  font-size:14px;
+}
+
+.order-product{
+  display:flex;
+  gap:15px;
+  align-items:center;
+}
+
+.order-product img{
+  width:80px;
+  border-radius:6px;
+}
+
+.summary-line{
+  display:flex;
+  justify-content:space-between;
+  margin:10px 0;
+}
+
+.total-price{
+  font-size:20px;
+  font-weight:bold;
+  color:#e60023;
+}
+
+.place-order-btn{
+  width:100%;
+  padding:15px;
+  background:#004aa3;
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:20px;
+  transition:0.2s;
+}
+
+.place-order-btn:hover{
+  background:#e60023;
+}
+
+@media(max-width:768px){
+  .checkout-container{
+    grid-template-columns:1fr;
+  }
+}
+.payment-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-item {
+  border: 2px solid #eee;
+  border-radius: 10px;
+  padding: 15px;
+  cursor: pointer;
+  transition: 0.2s;
+  background: #fff;
+}
+
+.payment-item:hover {
+  border-color: #004aa3;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.payment-item.active {
+  border-color: #004aa3;
+  background: #fff5f5;
+}
+
+.payment-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.payment-content .icon {
+  font-size: 22px;
+}
+
+.payment-content p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: #666;
+}
+</style>
+</head>
+
+<body>
+
+<div class="checkout-container">
+
+<!-- LEFT -->
+<div class="checkout-box">
+  <h2>Thông tin nhận hàng</h2>
+
+  <div class="form-group">
+    <input type="text" id="name" placeholder="Họ và tên">
+  </div>
+
+  <div class="form-group">
+    <input type="text" id="phone" placeholder="Số điện thoại">
+  </div>
+
+  <div class="form-group">
+    <input type="text" id="address" placeholder="Địa chỉ giao hàng">
+  </div>
+
+  <div class="form-group">
+    <textarea rows="3" placeholder="Ghi chú"></textarea>
+  </div>
+
+  <h2>Phương thức thanh toán</h2>
+<div class="payment-methods">
+
+  <label class="payment-item active">
+    <input type="radio" name="payment" value="cod" checked hidden>
+    <div class="payment-content">
+      <span class="icon">💵</span>
+      <div>
+        <b>Thanh toán khi nhận hàng</b>
+        <p>Trả tiền mặt khi nhận hàng</p>
+      </div>
+    </div>
+  </label>
+
+  <label class="payment-item">
+    <input type="radio" name="payment" value="bank" hidden>
+    <div class="payment-content">
+      <span class="icon">🏦</span>
+      <div>
+        <b>Chuyển khoản ngân hàng</b>
+        <p>Thanh toán trước qua ngân hàng</p>
+      </div>
+    </div>
+  </label>
+
+</div>
+
+</div>
+
+<!-- RIGHT -->
+<div class="checkout-box">
+  <h2>Đơn hàng của bạn</h2>
+
+  <div id="orderList"></div>
+
+  <hr style="margin:20px 0">
+
+  <div class="summary-line">
+    <span>Tạm tính</span>
+    <span id="subtotal">12.990.000đ</span>
+  </div>
+
+  <div class="summary-line">
+    <span>Phí vận chuyển</span>
+    <span>40000đ</span>
+  </div>
+
+  <div class="summary-line total-price">
+    <span>Tổng cộng</span>
+    <span id="total">12.990.000đ</span>
+  </div>
+
+  <button class="place-order-btn">ĐẶT HÀNG</button>
+
+</div>
+
+</div>
+<script>
+const paymentItems = document.querySelectorAll(".payment-item");
+
+paymentItems.forEach(item => {
+  item.addEventListener("click", () => {
+    paymentItems.forEach(i => i.classList.remove("active"));
+    item.classList.add("active");
+
+    const radio = item.querySelector("input");
+    radio.checked = true;
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  // ===== CONFIG =====
+  const SHIPPING_FEE = 40000;
+
+  // ===== LẤY GIỎ HÀNG =====
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  const orderBox = document.querySelector(".checkout-box:nth-child(2)");
+
+  // ===== FORMAT TIỀN =====
+  function formatMoney(n){
+    return n.toLocaleString() + "đ";
+  }
+
+  // ===== RENDER =====
+  function renderCheckout(){
+
+    if(cart.length === 0){
+      orderBox.innerHTML = "<h2>Giỏ hàng trống 🛒</h2>";
+      return;
+    }
+
+    let html = "<h2>Đơn hàng của bạn</h2>";
+
+    let subtotal = 0;
+
+    cart.forEach(item => {
+      subtotal += item.price * item.qty;
+
+      html += `
+        <div class="order-product">
+          <img src="${item.img}">
+          <div>
+            <p>${item.name}</p>
+            <small>Số lượng: ${item.qty}</small><br>
+            <strong>${formatMoney(item.price)}</strong>
+          </div>
+        </div>
+      `;
+    });
+
+    let total = subtotal + SHIPPING_FEE;
+
+    html += `
+      <hr style="margin:20px 0">
+
+      <div class="summary-line">
+        <span>Tạm tính</span>
+        <span>${formatMoney(subtotal)}</span>
+      </div>
+
+      <div class="summary-line">
+        <span>Phí vận chuyển</span>
+        <span>${formatMoney(SHIPPING_FEE)}</span>
+      </div>
+
+      <div class="summary-line total-price">
+        <span>Tổng cộng</span>
+        <span id="total">${formatMoney(total)}</span>
+      </div>
+
+      <button class="place-order-btn">ĐẶT HÀNG</button>
+    `;
+
+    orderBox.innerHTML = html;
+
+    // gán lại event sau khi render
+    document.querySelector(".place-order-btn")
+      .addEventListener("click", placeOrder);
+  }
+
+  // ===== ĐẶT HÀNG =====
+  function placeOrder(){
+
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const address = document.getElementById("address").value.trim();
+
+    if(!name || !phone || !address){
+      alert("Vui lòng nhập đầy đủ thông tin!");
+      return;
+    }
+
+    let subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    let total = subtotal + SHIPPING_FEE;
+
+    fetch("https://script.google.com/macros/s/AKfycbxwTFuE46oEHntt_x3CvdJ5WgGaBWtQ31B69_XnGm96EoSKLKK8zHAO0cvJRZFHLODOpw/exec", {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        phone: phone,
+        address: address,
+        subtotal: formatMoney(subtotal),
+        shipping: formatMoney(SHIPPING_FEE),
+        total: formatMoney(total),
+        products: cart
+      })
+    })
+    .then(() => {
+      alert("🎉 Đặt hàng thành công!");
+
+      // XÓA GIỎ HÀNG
+      localStorage.removeItem("cart");
+
+      // chuyển trang
+      window.location.href = "index.html";
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Lỗi gửi đơn!");
+    });
+  }
+
+  // ===== RUN =====
+  renderCheckout();
+
+});
+</script>
+  <footer class="footer">
+  <div class="footer-top">
+
+    <div class="footer-col">
+      <h4>Tổng đài hỗ trợ</h4>
+      <p>Gọi mua: <b>0366.048.028</b></p>
+      <p>Khiếu nại: <b>0366.048.028</b></p>
+      <p>Bảo hành: <b>0366.048.028</b></p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Về công ty</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Tuyển dụng</a>
+      <a href="#">Liên hệ</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Thông tin khác</h4>
+      <a href="#">Chính sách bảo hành</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">Hướng dẫn mua hàng</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kết nối</h4>
+      <div class="socials">
+        <span>Facebook</span>
+        <span>Shopee</span>
+        <span>Zalo</span>
+      </div>
+    </div>
+
+  </div>
+  </footer>
+</body>
+</html>

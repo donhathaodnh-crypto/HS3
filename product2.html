@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Chi tiết sản phẩm</title>
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/layout.css">
+  <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    body { font-family: Arial; }
+#toggleBtn {
+  font-size: 15px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  background: #f5f5f5;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#toggleBtn:hover {
+  background: #004aa3;
+  color: #fff;
+  border-color: #004aa3;
+}
+    .spec-content {
+      font-family: 'Roboto', sans-serif;
+      font-size: 16px;
+      max-height: 120px;
+      overflow: hidden;
+      position: relative;
+      transition: 0.3s;
+    }
+    .spec-content::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
+      pointer-events: none;
+    }
+
+    .spec-content.open::after {
+      display: none;
+    }
+
+    /* GRID */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1200px) {
+  .product-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 992px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .product-grid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}
+
+/* CARD */
+.product-card {
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  padding: 10px;
+  transition: 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+/* HOVER */
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  border-color: #ddd;
+}
+
+/* LINK */
+.product-card a {
+  text-decoration: none;
+  color: #333;
+  display: block;
+}
+
+/* IMAGE */
+.product-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: contain;
+  margin-bottom: 10px;
+  transition: 0.3s;
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+}
+
+/* NAME */
+.product-card h3 {
+  font-size: 14px;
+  height: 38px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+/* PRICE */
+.product-card p {
+  color: red;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* BADGE SALE (OPTION) */
+.product-card::before {
+  content: "-30%";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: red;
+  color: #fff;
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+
+/* TITLE */
+.section-title {
+  font-size: 16px;
+  font-weight: bold;
+  position: relative;
+  padding-left: 10px;
+}
+
+/* LINE ĐỎ */
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+}
+.vat-note {
+  font-size: 13px;
+  color: #666;
+  margin-top: 5px;
+}
+  </style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container header-top">
+    <div class="logo">
+  <a href="index.html">
+    <img src="assets/Images/logo HS-54-54.png" alt="">
+  </a>
+</div>
+
+<div class="search-box">
+  
+  <!-- MENU -->
+  <div class="menu-btn">☰ Danh mục</div>
+
+  <!-- INPUT -->
+  <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm..."/>
+  <!-- KẾT QUẢ TÌM KIẾM -->
+  <div id="searchResults" class="search-results"></div>
+  <!-- LOAD DATA TRƯỚC -->
+<script src="assets/js/products.js"></script>
+
+<!-- SAU ĐÓ MỚI SEARCH -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+const searchInput = document.getElementById("searchInput");
+const resultBox = document.getElementById("searchResults");
+
+function formatPrice(price) {
+  return price.toLocaleString("vi-VN") + "đ";
+}
+
+function removeVietnameseTones(str) {
+  return str
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .toLowerCase();
+}
+
+function debounce(func, delay = 300) {
+  let timeout;
+  return (...args) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), delay);
+  };
+}
+
+const handleSearch = debounce(function () {
+  let keyword = searchInput.value.trim();
+  let keywordConvert = removeVietnameseTones(keyword);
+
+  resultBox.innerHTML = "";
+
+  if (keyword === "") {
+    resultBox.style.display = "none";
+    return;
+  }
+
+  let count = 0;
+
+  productsData.forEach(product => {
+    if (count >= 5) return;
+
+    let nameConvert = removeVietnameseTones(product.name);
+
+    if (nameConvert.includes(keywordConvert)) {
+      count++;
+
+      resultBox.innerHTML += `
+        <div class="search-item" onclick="window.location.href='${product.link}'">
+          <img src="${product.img}">
+          <div class="search-info">
+            <h4>${product.name}</h4>
+            <div class="price">${formatPrice(product.price)}</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+
+  if (count === 0) {
+    resultBox.innerHTML = `<div class="search-item">Không tìm thấy</div>`;
+  }
+
+  resultBox.style.display = "block";
+}, 250);
+
+searchInput.addEventListener("input", handleSearch);
+
+});
+</script>
+  <!-- GIỎ HÀNG -->
+<div class="cart-btn" onclick="window.location.href='cart.html'">
+  <i class="fa-solid fa-cart-shopping"></i>
+  <span class="cart-count">0</span>
+</div>
+
+</div>
+
+
+
+    <div class="header-actions">
+
+  <div class="action-item phone">
+    <span class="icon">📞</span>
+    <div>
+      <small>Gọi mua</small>
+      <b>0366.048.028</b>
+    </div>
+  </div>
+<div class="login-btn" onclick="openLogin()">
+  <i class="fa-regular fa-user"></i>
+  <span>Đăng nhập</span>
+</div>
+</div>
+  </div>
+</header>
+
+
+<!-- OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+const menuBtn = document.querySelector(".menu-btn");
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("sidebarOverlay");
+
+menuBtn.onclick = () => {
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+};
+
+overlay.onclick = () => {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+};
+</script>
+
+<!-- BREADCRUMB -->
+<div class="container">
+  <div class="breadcrumb">
+    <a href="index.html">Trang chủ</a>
+    <span>›</span>
+    <a href="hukan.html" id="breadcrumbCategory"></a>
+    <span>›</span>
+    <span id="breadcrumbName"></span>
+  </div>
+</div>
+
+<!-- PRODUCT -->
+<section class="product-detail">
+  <div class="container">
+  <div class="container product-layout">
+    <div class="product-gallery">
+      <button class="main-btn prev">‹</button>
+      <img id="mainImage" class="main-image">
+      <button class="main-btn next">›</button>
+
+    <div class="thumb-wrapper">
+      <button class="thumb-btn left">‹</button>
+      <div class="thumbnail-list" id="thumbnailList"></div>
+      <button class="thumb-btn right">›</button>
+      </div>
+    </div>
+  <div class="product-info2"> 
+    <div class="product-info">
+      <h1 id="productName"></h1>
+
+      <div class="price-box1">
+        <span class="old-price1" id="productOldPrice"></span><br>
+        <span class="new-price1" id="productPrice"></span>
+        <p class="vat-note">(Giá bán chưa bao gồm thuế VAT)</p>
+      </div>
+
+      <div class="quantity-box">
+        <button class="qty-btn minus">−</button>
+        <input type="text" value="1" class="qty-input">
+        <button class="qty-btn plus">+</button>
+      </div>
+
+
+
+      <div class="action-buttons">
+  <button class="add-cart-btn">Thêm vào giỏ hàng</button>
+
+  <button class="buy-now-btn" onclick="window.location.href='checkout.html'">
+    Mua ngay
+  </button>
+      </div>
+
+
+      
+            <div class="warehouse">
+        <h3>ĐỊA CHỈ CỬA HÀNG</h3>
+            <p>📍 Đường Bình Giả, phường Tân Thành, TP. Hồ Chí Minh</p>
+            <p>📞 Hotline: 0366.048.028</p>
+          </div>
+        </div>
+    </div>
+  </div>
+<div class="features">
+  <div class="feature-item">
+    <img src="assets/Images/Logo Shoping.png">
+    <h4>MUA HÀNG TRỰC TUYẾN</h4>
+    <p>0366.048.028<br>0339.539.486</p>
+  </div>
+
+  <div class="feature-item">
+    <img src="assets/Images/Logo BaoHanh.png">
+    <h4>BẢO HÀNH TOÀN QUỐC</h4>
+    <p>Bảo hành chính hãng toàn quốc</p>
+  </div>
+
+  <div class="feature-item">
+    <img src="assets/Images/Logo ThanhToan.png">
+    <h4>THANH TOÁN DỄ DÀNG</h4>
+    <p>Kiểm tra hàng trước khi thanh toán</p>
+  </div>
+
+  <div class="feature-item">
+    <img src="assets/Images/Logo GiaoHang.png">
+    <h4>GIAO HÀNG TẬN NƠI</h4>
+    <p>Giao hàng & thu tiền tại nhà</p>
+  </div>
+  
+</div>
+</div>
+
+</section>
+
+<!-- RELATED -->
+<section class="related-products">
+          <h2>THÔNG SỐ SẢN PHẨM</h2>
+
+      <div class="short-specs">
+        <div class="spec-content" id="specContent">
+
+        </div>
+
+        <div class="toggle-wrap">
+          <button id="toggleBtn">Xem thêm ▼</button>
+        </div>
+      </div>
+  <div class="section-header">
+    <h2 class="section-title">SẢN PHẨM LIÊN QUAN</h2>
+    <a href="hukan.html" class="view-all">Xem tất cả</a>
+  </div>
+    <div class="product-grid" id="relatedList"></div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  // ===== DATA =====
+  const products = [
+    {
+      id: 1,
+      name: "Thân Máy Cưa Xích Pin 12 Inch HUKAN (GEN2 PRO) G1-C012BT Công suất 1100W",
+      price: "1.268.000đ",
+      oldPrice: "1.612.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71sxk3lg5f43.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71szzc6uio1b.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71t2yx5seb18.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71t3018dmr5a.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71t30o7q4k0c.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71t33d23nl6c.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71t33q8vlw1f.webp",
+      ],
+      desc: `
+        Giới thiệu tổng quan:<br>
+
+Máy cưa xích HUKAN (GEN 2 PRO) G1-C012BT trang bị động cơ không chổi than hiện đại giúp máy vận hành êm ái, ít hao mòn và kéo dài tuổi thọ. Công suất 1100W kết hợp với tốc độ không tải 3000 vòng/phút mang đến khả năng cưa nhanh, mạnh mẽ, đáp ứng tốt các công việc cưa lớn hoặc chuyên nghiệp.<br>
+
+Lam xích dài 12 inch phù hợp cho nhiều công việc cưa lớn như tỉa cây thân to hoặc chuẩn bị nguyên liệu gỗ. Pin 21V giúp bạn linh hoạt thao tác ở nhiều địa điểm mà không bị giới hạn bởi dây điện.<br><br>
+Những điểm nổi bật của sản phẩm:<br>
+
+- Công suất 1100W Mang lại lực mạnh mẽ giúp cưa cắt hiệu quả trên nhiều loại vật liệu gỗ lớn.<br>
+
+- Điện áp pin 21V<br>
+
+- Nguồn điện ổn định giúp máy hoạt động liên tục và bền bỉ.<br>
+
+- Tốc độ không tải 3000 vòng/phút<br>
+
+- Đảm bảo khả năng vận hành ổn định, phù hợp với công việc cưa chuyên nghiệp.<br>
+
+- Lam xích dài 12 inch<br>
+
+- Tăng diện tích cắt, giúp rút ngắn thời gian làm việc.<br>
+
+- Động cơ không chổi than<br>
+
+Tăng tuổi thọ máy, giảm tiếng ồn và tiết kiệm năng lượng.<br><br>
+Ai nên mua sản phẩm này:<br>
+
+ - Thợ làm vườn và lâm nghiệp cần máy cưa công suất lớn để xử lý cây to chuyên nghiệp.<br>
+
+ - Chủ nhà có khu vườn rộng muốn tự tay chăm sóc cây cảnh và chuẩn bị củi.<br>
+
+ - Người làm công trình xây dựng hoặc bảo trì cần máy mạnh mẽ, bền bỉ phục vụ công việc.<br><br>
+Lưu ý an toàn khi dùng:<br>
+
+ - Luôn đeo kính bảo hộ, găng tay và các thiết bị bảo hộ cá nhân khi vận hành máy.<br>
+
+ - Kiểm tra kỹ lưỡi xích và pin trước khi sử dụng để tránh sự cố ngoài ý muốn.<br>
+
+ - Không vận hành máy trong điều kiện ẩm ướt hoặc gần các vật dễ cháy nổ để đảm bảo an toàn.<br><br>
+ Bảo trì bảo dưỡng:<br>
+
+- Vệ sinh lưỡi xích sau mỗi lần sử dụng để tránh gỉ sét và duy trì độ sắc bén.<br>
+
+- Sạc pin đúng quy trình, tránh để pin cạn kiệt hoàn toàn gây giảm tuổi thọ.<br>
+
+- Bảo quản máy nơi khô ráo, tránh va đập mạnh và nhiệt độ cao để giữ thiết bị bền lâu.<br><br>
+Kết luận:<br>
+
+Thân máy cưa xích pin 12 inch (Gen 2 PRO) HUKAN G1-C012BT là thiết bị mạnh mẽ, bền bỉ và linh hoạt phù hợp với nhiều công việc cưa chuyên nghiệp hoặc gia đình. Với động cơ không chổi than và công suất lớn, máy sẽ giúp bạn hoàn thành công việc nhanh chóng, chính xác và an toàn.
+
+
+
+
+      `
+    },
+
+    {
+      id: 2,
+      name: "Máy bơm tăng áp mini HUKAN G1-B001TB, Công suất 80w, Đầu ra 1/2 inch, Lưu lượng 30l/phút",
+      price: "776.000đ",
+      oldPrice: "931.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70eq6op72naf.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70et6m1eyq69.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70et5kw6ble4.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70et5w4pvz10.webp",
+      ],
+      desc: `Máy bơm tăng áp mini 80W HUKAN G1-B001TB – Giải pháp tăng áp hiệu quả cho gia đình
+
+Máy bơm tăng áp mini HUKAN G1-B001TB là thiết bị lý tưởng để cải thiện áp lực nước yếu trong sinh hoạt hàng ngày như vòi sen, máy giặt, chậu rửa… Sản phẩm có thiết kế nhỏ gọn, hiệu suất mạnh mẽ với công suất 80W, hoạt động ổn định và đặc biệt chống nước IP64, đảm bảo độ bền trong điều kiện môi trường ẩm ướt.
+<br><br> 
+Ưu điểm nổi bật của máy bơm mini HUKAN G1-B001TB<br> 
+
+⚡ Công suất tối đa 80W<br> 
+
+Mang lại khả năng bơm mạnh mẽ, đáp ứng nhu cầu tăng áp nước sinh hoạt tại gia đình.<br> 
+
+🚿 Lưu lượng nước lên đến 30 lít/phút<br> 
+
+Đảm bảo nguồn nước luôn ổn định, thích hợp sử dụng cho máy giặt, vòi hoa sen, bồn rửa...<br> 
+
+🔌 Điện áp đầu vào 220V – đầu ra 24V<br> 
+
+Vận hành an toàn, tiết kiệm điện năng, phù hợp với mạng điện dân dụng.<br> 
+
+🌊 Chống nước chuẩn IP64<br> 
+
+An toàn khi lắp đặt trong môi trường có độ ẩm cao hoặc gần nguồn nước.<br> 
+
+🌡️ Hoạt động tốt trong nhiệt độ nước từ 0~90°C<br> 
+
+Phù hợp cả với nước nóng và nước lạnh, tiện dụng quanh năm.<br> 
+
+🔁 Tốc độ quay cao – lên tới 7400 vòng/phút<br> 
+
+Tăng hiệu suất bơm, giảm thời gian chờ đợi.<br> 
+
+🧩 Đường kính đầu ra 1/2 inch<br> 
+
+Phù hợp với đa số đường ống dân dụng hiện nay, dễ lắp đặt và thay thế.<br> <br> 
+
+Thông số kỹ thuật:<br> 
+
+- Công suất tối đa 80W<br> 
+
+- Điện áp đầu vào 220V – đầu ra 24V<br> 
+
+- Tốc độ không tải tối đa 7400 vòng/phút<br> 
+
+- Lưu lượng tối đa 30 lít/phút<br> 
+
+- Chuẩn chống nước IP64<br> 
+
+- Nhiệt độ hoạt động 0 – 90°C<br> 
+
+- Đường kính đầu ra 1/2 inch<br> <br> 
+
+
+Ứng dụng thực tế của máy bơm tăng áp mini HUKAN G1-B001TB<br> 
+
+- Tăng áp cho máy giặt, vòi sen, chậu rửa khi nguồn nước yếu<br> 
+
+- Hỗ trợ tuần hoàn nước trong hệ thống làm mát hoặc hệ thống năng lượng mặt trời<br> 
+
+- Lắp đặt dễ dàng cho căn hộ, nhà phố, chung cư mini...
+
+`
+    },
+    {
+      id: 3,
+      name: "Máy rửa xe chỉnh áp HUKAN G2-RX3000, Công suất 3000W, Lưu lượng lớn 12L/p, Công Tắc Chống Giật",
+      price: "2.830.800đ",
+      oldPrice: "2.936.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71h6niehvs71.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71hvf831txf0.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm71hxuyqt4w70.webp",
+      ],
+      desc: `Máy xịt rửa xe áp cao Hukan G2-RX3000 là thiết bị làm sạch mạnh mẽ, phù hợp cho nhu cầu rửa xe gia đình và vệ sinh dân dụng. Máy tạo áp lực nước cao giúp đánh bay nhanh các vết bẩn cứng đầu, tiết kiệm thời gian và công sức trong quá trình sử dụng. Thiết kế chắc chắn, dễ thao tác, đáp ứng tốt nhiều công việc làm sạch khác nhau.
+<br><br>
+🔶 Đặc điểm nổi bật:<br>
+
+- Điện áp: 220V, 50-60Hz phù hợp với mọi hệ thống điện.<br>
+
+- Công suất mạnh mẽ: 3000W, giúp rửa sạch mọi bề mặt nhanh chóng.<br>
+
+- Lưu lượng nước: 12 lít/phút, hiệu quả và tiết kiệm nước.<br>
+
+- Trọng lượng: 11 kg, dễ dàng di chuyển và sử dụng.<br>
+
+- Phụ kiện đầy đủ: Dây xả 15m, dây hút 2m, súng có khớp nối 30cm, bình bọt, lọc rác, cút lõi đồng.<br>
+
+- Dây điện dài: 1,5m, thuận tiện cho việc di chuyển.<br>
+
+- Công tắc chống giật: Đảm bảo an toàn tuyệt đối khi sử dụng.<br><br>
+Ưu điểm nổi bật: <br>
+
+- Áp lực nước mạnh, làm sạch hiệu quả các vết bẩn bám lâu ngày<br>
+
+- Sử dụng linh hoạt cho rửa xe, vệ sinh sân vườn, sàn nhà, tường, cửa kính<br>
+
+- Động cơ hoạt động ổn định, bền bỉ, hạn chế rung lắc<br>
+
+- Tiết kiệm nước hơn so với phương pháp rửa thông thường<br>
+
+- Thiết kế gọn gàng, dễ di chuyển và sử dụng<br>
+
+- Phụ kiện đi kèm đầy đủ, sẵn sàng sử dụng ngay
+
+
+      `
+    },
+    
+    {
+      id: 4,
+      name: "Thân máy thổi phản lực HUKAN G2TPL-F1 (chưa bao gồm pin và sạc)",
+      price: "738.000đ",
+      oldPrice: "1.060.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm1tuq9fynsy72.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5ta0pc464g2e.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5tb9wyxhc444.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5tb9wkq6mb0b.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5tb9wyyvwked.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5tb9wevhfoad.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5tb9wlnw8yf4.webp",
+        
+      ],
+      desc: `THÂN MÁY THỔI PHẢN LỰC G2TPL-F1 – SIÊU MẠNH MẼ 
+
+Sản phẩm đột phá với công suất thổi mạnh mẽ dành cho mọi nhu cầu làm sạch chuyên nghiệp và gia đình. Mua ngay THÂN MÁY THỔI PHẢN LỰC G2TPL-F1, tặng kèm ống thổi nhỏ tiện dụng giúp bạn xử lý mọi ngóc ngách dễ dàng hơn!
+<br><br>
+
+
+Thông số nổi bật:<br>
+
+- Điện áp pin: 21V (chân pin phổ thông HM21)<br>
+
+- Tốc độ không tải: lên đến 65,000 vòng/phút<br>
+
+- Tốc độ gió: 65m/s<br>
+
+- Áp lực gió cực mạnh: 450g<br>
+
+- Động cơ không chổi than bền bỉ, hiệu suất cao<br>
+
+- Bảo hành 24 tháng – Yên tâm sử dụng!<br><br>
+Tại sao nên mua sản phẩm tại Hukan<br>
+
+- Là doanh nghiệp hàng đầu trong lĩnh vực phân phối thiết bị cầm tay.<br>
+
+- Uy tín và tận tâm trong phục vụ khách hàng.<br>
+
+- Giao hàng nhanh chóng trên mọi miền tổ quốc.<br>
+
+- Cam kết hàng chính hãng, chất lượng cao.<br>
+
+- Chế độ hậu mãi tốt nhất hiện nay.
+`
+    },
+
+    {
+      id: 5,
+      name: "Máy bơm hơi pin HUKAN G2-BHP2120, 120W Nặng 940gram, Áp suất tối đa 120 psi - CHÍNH HÃNG",
+      price: "776.000đ",
+      oldPrice: "819.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f7veztypue5.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f7z0f6i2qf9.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f82rg95hd32.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f82ry4hl177.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f82sepgxse7.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f82s1d2pwe2.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8f82rqbk012b.webp",
+      ],
+      desc: `🔶 THÔNG TIN SẢN PHẨM <br>
+
+- Tên sản phẩm: Máy bơm hơi pin HUKAN G2-BHP2120, 120W Nặng 940gram, Áp suất tối đa 120 psi<br>
+
+- Thương hiệu: HUKAN<br><br>
+🔶 THÔNG SỐ KỸ THUẬT<br>
+
+- Chức năng: Bơm lốp ô tô, xe đạp, xe máy, phao bơi, đệm khí...<br>
+
+- CHÂN PIN PHỔ THÔNG 4CM<br>
+
+- Tốc độ bơm hơi : 35L/min<br>
+
+- Áp suất là việc tối đa: 120PSI<br>
+
+- Chiều dài dây bơm: 40cm <br>
+
+- Công suất: 120W<br>
+
+- Nguồn kết nối: Vừa dùng điện vừa dùng pin<br><br>
+🔶 CHÍNH SÁCH BẢO HÀNH <br>
+
+- Bảo hành theo hóa đơn mua hàng và chính sách của nhà sản xuất<br>
+
+- Nếu máy hư hỏng phải được gửi đến TTBH trong tình trạng còn nguyên vẹn chưa tháo ráp.<br>
+
+- Sản phẩm được bảo hành 6 tháng kể từ ngày mua<br>
+
+`
+    },
+
+    {
+      id: 6,
+      name: "Trọn bộ phụ kiện mũi vít đa năng HUKAN G1-BPK043 (43 chi tiết)",
+      price: "317.000đ",
+      oldPrice: "450.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjkmn2148f.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjmxwlxc96.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfji3q6tdd5.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjlvbe9x94.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjkq42kj46.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjguqm1b88.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjgzqept99.webp",
+      ],
+      desc: `Bộ phụ kiện mũi vít đa năng HUKAN G1-BPK043 là bộ mũi vít cao cấp gồm 43 chi tiết, được thiết kế để đáp ứng hầu hết các nhu cầu vặn vít, lắp ráp và sửa chữa trong gia đình lẫn công trình chuyên nghiệp. Sản phẩm nổi bật với thiết kế màu cam – đen đặc trưng của HUKAN, hộp nhựa cứng chắc chắn, bố trí khoa học, dễ sử dụng và bảo quản. Bộ mũi vít tương thích với các dòng máy khoan, máy bắt vít dùng đầu gài lục giác 1/4 inch, giúp thao tác nhanh, chính xác và tiết kiệm thời gian.
+
+<br><br>
+Trọn bộ phụ kiện mũi vít đa năng HUKAN G1-BPK043 (43 chi tiết) bao gồm:<br>
+
+1. Mũi vít độ dài 75mm (6 chi tiết)<br>
+
+- PH2<br>
+
+- SL4.5<br>
+
+- PZ2<br>
+
+- T15 / T20 / T25<br>
+
+Chiều dài 75mm giúp thao tác dễ dàng tại các vị trí sâu, hẹp hoặc khuất góc.<br><br>
+2. Mũi vít độ dài 25mm (32 chi tiết)<br>
+
+- Hệ lục giác: H3 / H4 / H5 / H6<br>
+
+- Hệ bake và pozidriv: PH1 / PH2 (x2) / PH3 / PZ1 / PZ2 (x2) / PZ3<br>
+
+- Hệ dẹp: SL3 / SL4 / SL4.5 / SL5.5<br>
+
+- Hệ sao Torx: T10 (x2) / T15 / T20 / T25 / T27 / T30 / T40<br>
+
+- Hệ Torx có lỗ (chống trượt): TH10 (x2) / TH15 / TH20 / TH25 / TH27 / TH30 / TH40<br><br>
+3. Phụ kiện đi kèm (5 chi tiết)<br>
+
+- Đầu nối tiếp 60mm<br>
+
+- Đầu nối nam châm 80mm<br>
+
+- Đầu khẩu 6mm / 8mm / 10mm<br><br>
+Ứng dụng thực tế của bộ mũi vít đa năng<br>
+Bộ phụ kiện mũi vít đa năng HUKAN G1-BPK043 phù hợp cho:<br>
+
+- Thợ điện, thợ cơ khí, thợ lắp đặt nội thất<br>
+
+- Lắp ráp tủ, giường, bàn ghế, cửa, phụ kiện kim loại<br>
+
+- Bảo trì, sửa chữa thiết bị gia dụng<br>
+
+- Người dùng DIY, sửa chữa trong gia đình<br>
+
+`
+    },
+
+ {
+      id: 7,
+      name: "Đế sạc Hukan G2-ADT21015, Công suất 1.5A có quạt tản nhiệt - Chân phổ thông",
+      price: "172.000đ",
+      oldPrice: "206.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjn9y56v91a.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjpld4c8zb5.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjsenjsw6a0.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjseqy0ar41.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifjsfb9u6a3f.webp",
+      ],
+      desc: ` BỘ SẠC HUKAN G2-ADT21015 – SẠC NHANH, HIỆU SUẤT CAO!
+      <br><br>
+      ✅THÔNG SỐ KĨ THUẬT<br>
+
+BỘ SẠC HUKAN G2-ADT21015<br>
+
+* Điện áp: 100-240V<br>
+
+* Dòng ra: 18-21V<br>
+
+* Công suất thực tế: 1.5Ah<br><br>
+✅Tính năng nổi bật:<br>
+
+ ✅Điện áp: 100-240V, phù hợp với mọi nguồn điện.<br>
+
+ ✅Dòng ra: 18-21V, đảm bảo sạc nhanh và hiệu quả.<br>
+
+ ✅Công suất thực tế: 1.5Ah, giúp bạn sạc đầy pin nhanh chóng.<br>
+
+ ✅Bảo hành: 6 tháng, an tâm sử dụng!<br>
+
+✅Đừng để các thiết bị của bạn bị gián đoạn vì thiếu năng lượng. Trang bị ngay BỘ SẠC HUKAN G2-ADT21015 để luôn sẵn sàng mọi lúc mọi nơi! <br>
+
+⚡ Bộ Sạc HUKAN G2-ADT21015 – Sạc nhanh, bền bỉ, an toàn cho thiết bị của bạn! 🔋<br>
+`
+    },
+
+{
+      id: 8,
+      name: "Bộ Phụ Kiện Mũi Vít Đa Năng HUKAN 15 Chi Tiết - G1-BPK015",
+      price: "291.000đ",
+      oldPrice: "349.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5scrwnzls001.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5sfafo8d1k7f.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5sfag1qdjjc4.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5sfan3jpqcfc.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5sfafli1a8c6.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjguqm1b88.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm5rfjgzqept99.webp",
+      ],
+      desc: `Thông tin sản phẩm
+
+Khác với các dòng mũi vít rẻ tiền dễ bị "trét" đầu sau vài lần sử dụng, bộ 15 chi tiết của Hukan được sản xuất với tiêu chuẩn kỹ thuật cao. Từng mũi vít được tính toán độ chính xác tuyệt đối để ôm khít đầu ốc, giúp truyền tải lực xoắn cực đại từ máy pin mà không làm hỏng vật liệu, mang lại hiệu quả thi công vượt trội cho anh em thợ.
+
+Những điểm nâng cấp đáng giá của Bộ phụ kiện 15 món G1-BPK015
+<br><br>
+1. Đa Dạng Đầu Vít – Cân Mọi Loại Ốc Vít Thông Dụng<br>
+
+- Bộ 15 món mang đến sự linh hoạt tối đa với đầy đủ các hệ đầu vít chuyên sâu nhất hiện nay:<br>
+
+- Đầu PH (Bốn chấu): Đầy đủ kích thước từ nhỏ đến lớn cho các loại vít gỗ, vít thạch cao.<br>
+
+- Đầu Hoa Thị (Torx): Chuyên dùng cho máy móc, thiết bị điện tử đời mới và linh kiện xe máy.<br>
+
+- Đầu Lục Giác: Phụ kiện không thể thiếu cho việc lắp ráp đồ nội thất thông minh hoặc bàn ghế IKEA.<br>
+
+- Đầu Dẹt (Slotted): Phù hợp cho các loại thiết bị điện và bảng điện truyền thống.<br><br>
+2. Chất Liệu Thép S2 Cao Cấp – Chống Va Đập Mạnh<br>
+
+- Ưu điểm: Toàn bộ 15 chi tiết được gia công từ thép hợp kim S2. Đây là loại thép có độ dẻo dai và độ cứng lý tưởng, giúp mũi vít chịu được lực va đập (Impact) cực mạnh từ máy bắt vít chuyên dụng mà không bị giòn gãy hay biến dạng đầu.<br>
+
+-  Từ tính mạnh: Đầu vít được trang bị nam châm giúp giữ chặt con vít, cực kỳ tiện lợi khi bạn phải thao tác bằng một tay hoặc làm việc ở những vị trí trên cao, góc khuất.<br><br>
+3. Chuẩn Chân Lục Giác 6.35mm & Hộp Đựng Chuyên Nghiệp<br>
+
+-  Tiện lợi: Chuẩn chân lục giác 6.35mm (1/4 inch) phổ thông giúp bạn lắp nhanh vào tất cả các dòng máy khoan pin, máy bắt vít chuyên dụng hoặc các loại cán tô vít đổi đầu một cách chắc chắn.<br>
+
+-  Chống thất lạc: Điểm cộng lớn nhất là bộ sản phẩm đi kèm hộp đựng nhựa cứng cáp, có khay cài từng mũi vít riêng biệt. Việc này giúp bảo quản mũi vít khỏi gỉ sét và giúp bạn dễ dàng kiểm tra thiết bị trước và sau khi đi công trình.<br><br>
+Thông Số Kỹ Thuật & Thành Phần Chi Tiết<br>
+
+- Thương hiệu: Hukan.<br>
+
+- Mã sản phẩm: G1-BPK015.<br>
+
+- Số lượng chi tiết: 15 Món (Bao gồm các mũi vít và đầu nối chuyên dụng).<br>
+
+- Chất liệu: Thép S2 (Siêu cứng, chống xoắn và chịu lực va đập).<br>
+
+- Chuẩn chân: Lục giác 6.35 mm (1/4 inch).<br>
+
+- Trang bị: Có từ tính hút vít mạnh mẽ.<br>
+
+- Đóng gói: Hộp nhựa cao cấp chống va đập.<br><br>
+Ứng dụng thực tế trong công việc<br>
+
+Hukan G1-BPK015 là bộ phụ kiện "vàng" cho nhiều lĩnh vực:<br>
+
+- Thợ điện tử & Điện lạnh: Mở các loại ốc vít đặc biệt trên dàn lạnh điều hòa, máy giặt, tivi, loa đài và các thiết bị gia dụng.<br>
+
+- Thợ lắp đặt nội thất: Lắp ráp tủ, kệ, giường với các loại ốc lục giác âm và vít gỗ chuyên dụng một cách thẩm mỹ.<br>
+
+- Sửa chữa xe máy/xe đạp: Mở các con ốc hoa thị trang trí hoặc các chi tiết ốc máy thông dụng trên xe.<br>
+
+- Cá nhân tự sửa chữa (DIY): Chỉ cần một bộ duy nhất để cân mọi nhu cầu sửa chữa, lắp đặt cơ bản trong gia đình.<br>
+
+`
+    },
+
+        {
+      id: 9,
+      name: "Thân Máy Khoan Bê Tông Mini HUKAN 2 Chức Năng G1-KBC17 – 21V, Lực Đập 1.7J, (Chưa bao gồm PIN và sạc)<br> R22, R410",
+      price: "819.000đ",
+      oldPrice: "979.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieupbmmjutd3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieuz6qtnus5a.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieuz7so6pv50.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieuz5uilmw94.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieuz3ibc3lf5.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieuz3yuww4ab.webp",
+      ],
+      desc: `Thân Máy Khoan Bê Tông Mini 2 Chức Năng G1-KBC17 – 21V, Lực Đập 1.7J, Khoan 20mm, 1250RPM, 4600BPM – Hàng Chính Hãng
+<br><br>
+1. THÔNG SỐ KỸ THUẬT:<br>
+
+THÂN MÁY KHOAN BÊ TÔNG MINI 2 CHỨC NĂNG (GEN 1) - G1-KBC17<br>
+
+🔶  Điện áp Pin: 21V<br>
+
+🔶  Lực đập: 1.7J<br>
+
+🔶  2 chức năng: khoan, khoan búa.<br>
+
+🔶  Công suất khoan: 20mm<br>
+
+🔶  Tốc độ không tải: 1250rpm<br>
+
+🔶  Tỉ lệ va đập: 4600bpm<br>
+
+🔶  Trọng lượng: 1.74kg<br>
+
+🔶 Bảo Hành 9 tháng<br><br>
+
+2. CÔNG NĂNG SẢN PHẨM:<br>
+
+🔶 Lực đập 1.7J – đủ mạnh để xử lý gạch, bê tông nhẹ và tường cứng.<br>
+
+🔶 Tốc độ không tải 1250rpm, cho khả năng khoan nhanh, mũi bám vật liệu tốt.<br>
+
+🔶 Tỉ lệ va đập 4600bpm, tối ưu hiệu suất khoan bê tông/đục.<br>
+
+🔶 Khả năng khoan tối đa 20mm trên gỗ, thép mỏng, tường và bê tông nhẹ.<br>
+
+🔶 Trọng lượng chỉ 1.74kg, dễ thao tác, làm lâu không mỏi tay.<br>
+
+🔶 Dùng pin 21V, linh hoạt – phù hợp các dòng pin phổ thông.<br>
+
+🔶 Thiết kế gọn, chắc chắn, thân máy bền bỉ.<br>
+
+🔶 Bảo hành 9 tháng, yên tâm sử dụng dài hạn.<br>
+
+`
+    },
+
+        {
+      id: 10,
+      name: "Thân Máy Khoan 13mm HUKAN GEN3 G3-F165AT - 2 Chức Năng Khoan, Vít - Lực Siết 165N.m - Anti Kickback - Tạo Xung - 2 Tốc Độ",
+      price: "1.990.000đ",
+      oldPrice: "2.260.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbijj8flw54.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbm793u2pb3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbm82dc0641.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbm9jmp6q56.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifbmadoagy46.webp",
+      ],
+      desc: `Máy khoan Pin 165Nm Hukan G3-F165AT Hammer
+
+
+<br><br>
+Là công cụ đa năng dành cho thợ chuyên nghiệp và đội thi công cần một máy khoan nhỏ gọn nhưng mạnh mẽ. Sử dụng pin 21V chuẩn M21 và động cơ Brushless không chổi than, G3-F165AT mang lại hiệu suất cao, ít sinh nhiệt và tuổi thọ motor dài hơn so với động cơ có chổi than. Với mô-men siết 165Nm và dải tốc độ 0 → 550 → 1960 vòng/phút, máy xử lý tốt các công việc khoan gỗ, khoan kim loại, khoan bê tông nhẹ (khi dùng mũi có búa) và bắt vít lực lớn. Máy tích hợp Anti-Kickback (on/off) giúp giảm rủi ro phản lực khi mũi kẹt, cùng chức năng tạo xung điện giúp dễ khởi động và kiểm soát lực khi bắt vít trên vật liệu cứng. Đầu kẹp 13mm autoclock kèm khóa trục cho phép kẹp mũi chắc chắn, thao tác nhanh và an toàn. Sản phẩm phù hợp cho lắp đặt nội thất, cơ khí nhẹ, thi công điện-nước và công việc bảo trì chuyên nghiệp
+<br><br>
+THÔNG SỐ KỸ THUẬT:<br>
+
+🔶 Động cơ không chổi than<br>
+
+🔶 Điện áp Pin: 21V<br>
+
+🔶 Lực siết: 165N.m<br>
+
+🔶 Chức năng: khoan và vít.<br>
+
+🔶 Tính năng: Anti Kickback, tạo xung điện<br>
+
+🔶 Tốc độ không tải: 0-550-1960 R/MIN<br>
+
+🔶 Trọng lượng thân máy: 1.67kg<br><br>
+CÔNG NĂNG SẢN PHẨM:<br>
+
+🔶Động cơ không chổi than – Brushless<br>
+
+🔶Mạnh hơn, bền hơn, ít nóng máy<br>
+
+🔶Tiết kiệm pin, tuổi thọ gấp 3 lần dòng chổi than<br>
+
+🔶Khoan gỗ, sắt, thép hộp, tường nhẹ<br>
+
+🔶Bắt vít nhanh – khỏe – không trượt đầu<br>
+
+🔶Anti Kickback: chống xoắn giật khi khoan vật liệu cứng<br>
+
+🔶Tạo xung: cực hữu ích khi khoan bắt vít bề mặt khó ăn<br>
+
+🔶Trọng lượng nhẹ 1.67kg – cầm lâu không mỏi<br>
+`
+    },
+
+        {
+      id: 11,
+      name: "Quạt gió dùng pin HUKAN G1-QCT08, 2 Cấp độ 200w, Cánh 22mm 2 ổ cắm USB Chỉnh 90 độ lên xuống ( thân máy chưa có pin sạc)",
+      price: "305.000đ",
+      oldPrice: "270.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gahhjq61477.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gajvwlkp1c4.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gamh51kowfa.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gapzhm9s16a.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gaq0jtfr7f9.webp",
+
+      ],
+      desc: `Quạt Pin mini 21V Hukan G1-QCT08
+<br><br>
+Quạt không dây mạnh mẽ, tiện dụng cho công việc & sinh hoạt :  là giải pháp làm mát di động dành cho thợ, kỹ thuật viên, người làm việc ngoài trời và gia đình cần quạt không dây mạnh mẽ, dễ mang theo. Thiết kế gọn nhẹ nhưng trang bị công suất lên đến 200W, tương thích pin 21V chân pin M21 thông dụng, tích hợp 2 cổng sạc USB để sạc thiết bị, và khả năng điều chỉnh hướng lên/xuống 90° giúp bạn dễ dàng điều chỉnh góc gió theo nhu cầu.
+<br><br>
+- Công suất 200W: Lưu lượng gió mạnh hơn so với nhiều quạt mini thông thường — phù hợp cho không gian làm việc nhỏ, bàn thợ, công trường tạm.
+<br>
+- Tương thích pin 21V (chân M21): Dùng chung hệ pin phổ biến, dễ thay thế và tiện tích hợp với bộ dụng cụ pin có sẵn.
+<br>
+- Tích hợp 2 cổng sạc USB: Sạc điện thoại, pin dự phòng hoặc thiết bị nhỏ khi đang dùng quạt — tiện lợi khi dùng ngoài trời.
+<br>
+- 2 cấp chỉnh tốc (1500–2500 vòng/phút): Lựa chọn giữa chế độ tiết kiệm pin hoặc công suất cao khi cần làm mát mạnh.
+<br>
+- Điều chỉnh hướng lên/xuống 90°: Dễ nhắm chính xác luồng gió vào vùng cần làm mát — bàn thao tác, mặt người, hoặc khu vực làm việc.
+<br>
+- Thiết kế không dây, đóng gói hộp carton: Dễ vận chuyển, bảo quản, phù hợp bán lẻ và tặng kèm bộ dụng cụ.
+<br>
+- Bảo hành 6 tháng: An tâm hơn khi mua và sử dụng.<br><br>
+Cổng USB kép tích hợp đem lại tiện ích kép: vừa dùng quạt, vừa có thể sạc điện thoại, đèn LED, hoặc thiết bị đo đạc khi đang làm việc. Hệ thống chỉnh hướng lên/xuống 90° giúp định hướng gió chính xác, hỗ trợ thao tác nhanh mà không cần di chuyển toàn bộ thân quạt.
+<br>
+- Thợ xây, thợ sơn, thợ điện cần quạt di động dùng chung pin với bộ dụng cụ.<br>
+
+- Người làm công trình, dã ngoại, cắm trại cần nguồn gió mạnh, dễ sạc thiết bị.<br>
+
+- Nhà xưởng, gara nhỏ muốn quạt linh hoạt, dễ thay pin.<br>
+
+- Người dùng gia đình cần quạt di động cho bàn làm việc, góc học tập, hoặc để trong ô tô khi nghỉ.<br><br>
+Hướng dẫn sử dụng nhanh :<br>
+
+
+
+1. Lắp pin 21V chân M21 tương thích vào vị trí pin của quạt.<br>
+
+2. Bật công tắc, chọn 1 trong 2 mức tốc độ phù hợp (1: tiết kiệm / 2: gió mạnh).<br>
+
+3. Dùng khớp điều chỉnh để hướng quạt lên hoặc xuống (tối đa 90°).<br>
+
+4. Sử dụng 2 cổng USB để sạc thiết bị khi cần — lưu ý chỉ cắm các thiết bị tương thích.<br>
+
+5. Khi pin yếu, thay pin dự phòng hoặc sạc pin theo hướng dẫn của pin/adapter tương thích.<br><br>
+Lưu ý an toàn & bảo trì :<br>
+
+- Không sử dụng quạt trong môi trường ẩm ướt hoặc mưa to.<br>
+
+- Tránh để vật nhỏ lọt vào lồng quạt.<br>
+
+- Tháo pin khi không dùng trong thời gian dài để tránh tụt pin hoặc rò rỉ.<br>
+
+- Vệ sinh lồng quạt và cánh bằng vải mềm khô; không xịt nước trực tiếp vào động cơ.<br>
+
+- Chỉ dùng pin và bộ sạc tương thích (21V, chân M21) để đảm bảo an toàn và tuổi thọ thiết bị.<br>
+
+- Bảo hành 6 tháng — lưu giữ hóa đơn/phiếu bảo hành khi cần.<br>
+
+
+`
+    },
+
+  {
+      id: 12,
+      name: "Dây rửa xe áp lực cao HUKAN G1-DR15, Dài 15 mét - Đầu nối M22 x 1.5mm - Chống ngập, Chống rò",
+      price: "226.000đ",
+      oldPrice: "262.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ff9aj4q33e7.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ffc1ort3c97.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ffedmmtc3c7.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ffedkpzi9b3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ffee6c64g4d.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8ffedma68098.webp",
+      ],
+      desc: `Dây Rửa Xe Áp Lực Cao HUKAN G1-DR15 là lựa chọn hoàn hảo cho những ai cần một phụ kiện bền bỉ, chịu được áp lực nước cao để rửa xe, vệ sinh nhà cửa hay khu vực công nghiệp. Với độ dài 15m, sản phẩm mang đến sự linh hoạt tối đa, giúp công việc vệ sinh trở nên dễ dàng và hiệu quả hơn bao giờ hết.
+<br><br>
+
+Ưu điểm nổi bật<br>
+
+- Độ dài 15m: Giúp di chuyển dễ dàng xung quanh xe hoặc khu vực cần vệ sinh mà không lo thiếu dây.<br>
+
+- Áp lực tối đa 5075 PSI – 350 BAR: Dòng nước mạnh mẽ, đánh bay mọi vết bẩn cứng đầu.<br>
+
+- Nhiệt độ nước tối đa 60°C: Sử dụng được với nước ấm, tăng khả năng làm sạch dầu mỡ và bùn đất.<br>
+
+- Đầu nối chuẩn M22x1.5MM:<br>
+
++ Đầu nối với súng: M22x1.5MM<br>
+
++ Đầu nối với máy: M22x1.5MM<br>
+
+- Tương thích với hầu hết các máy rửa xe có đầu nối ren 22MM.<br>
+
+- Chất liệu bền bỉ, chống gập: Thiết kế nhiều lớp chắc chắn, chịu được áp lực cao và hạn chế rò rỉ nước.<br>
+
+- Dễ dàng lắp đặt và tháo rời, tiết kiệm thời gian sử dụng.<br><br>
+Ứng dụng thực tế<br>
+
+- Rửa xe ô tô, xe máy, xe tải.<br>
+
+- Vệ sinh sân vườn, tường nhà, mái tôn, nhà xưởng.<br>
+
+- Dùng cho khu công nghiệp, công trình xây dựng, dịch vụ rửa xe chuyên nghiệp.<br><br>
+
+Lý do nên chọn Dây Rửa Xe Áp Lực Cao HUKAN G1-DR15<br>
+
+- Dây dài 15m linh hoạt, phù hợp cho cả gia đình và tiệm rửa xe.<br>
+
+- Áp lực mạnh mẽ với thông số lên đến 5075 PSI – 350 BAR.<br>
+
+- Tương thích nhiều dòng máy với chuẩn đầu nối M22x1.5MM phổ biến.<br>
+
+- Thiết kế bền bỉ, chống gập, chống rò rỉ, đảm bảo tuổi thọ lâu dài.<br>
+
+
+`
+},
+
+        {
+      id: 13,
+      name: "Máy chuyên vít trượt pin HUKAN G1-CVT345, Không chổi than, Lực siết 45Nm, 23 Cấp trượt",
+      price: "759.000đ",
+      oldPrice: "880.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xb9sj9qn8e.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xe972fwj34.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xh9w2kg2d3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xh9rfev72b.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xha12d50a3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xhafrx8vdf.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xhcge03k20.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm70xpzucjk125.webp",
+      ],
+      desc: `Thông số kỹ thuật Model G1-CVT345: <br>
+
+- Điện áp 16V<br>
+
+- Tốc độ không tải 0 – 1700 vòng/phút<br>
+
+- Đầu ngậm vít1/4 inch<br>
+
+- Lực siết 45N.m<br>
+
+- Cấp trượt 23+1 cấp điều chỉnh<br>
+
+- Trọng lượng 0.7kg<br>
+
+- Động cơ Không chổi than<br>
+
+- Combo đi kèm 2 pin 16V và sạc nhanh 1.5A<br>
+
+- Bảo hành 6 tháng<br><br>
+
+Máy chuyên vít cấp trượt HUKAN G1-CVT345 là dòng sản phẩm nổi bật trong phân khúc máy vặn vít không chổi than, mang đến hiệu suất ổn định – độ bền vượt trội – thiết kế tối ưu cho người dùng. Với tông màu cam – đen – xám đặc trưng, thân máy nhỏ gọn nhưng mạnh mẽ, sản phẩm hứa hẹn là trợ thủ đắc lực cho thợ sửa chữa, thi công và những người yêu thích làm đồ DIY.
+<br><br>
+Ưu điểm vượt trội của HUKAN G1-CVT345<br><br>
+
+1. Động cơ không chổi than – Bền bỉ, tiết kiệm năng lượng<br>
+
+Sử dụng động cơ lõi đồng nguyên chất không chổi than, máy vận hành êm ái, giảm ma sát, tăng tuổi thọ gấp nhiều lần so với máy chổi than truyền thống. Điều này giúp tiết kiệm điện năng, đồng thời duy trì hiệu suất ổn định trong suốt quá trình sử dụng.
+<br><br>
+2. Lực siết mạnh 45N.m – Xử lý dễ dàng mọi công việc
+
+Với lực siết tối đa 45N.m, máy chuyên vít G1-CVT345 có thể vặn vít, khoan gỗ, khoan sắt hoặc lắp ráp kết cấu một cách nhanh chóng và chính xác. Đây là mức lực lý tưởng cho cả công việc trong gia đình lẫn công trình chuyên nghiệp.
+<br><br>
+3. 23 cấp trượt + 1 chế độ khoan – Tùy chỉnh linh hoạt theo từng vật liệu
+
+Hệ thống 23 cấp trượt cùng 1 chế độ khoan chuyên dụng giúp người dùng dễ dàng điều chỉnh lực siết phù hợp với từng loại vật liệu, hạn chế hư hỏng bề mặt và tiết kiệm thời gian thao tác.
+<br><br>
+4. 2 cấp chỉnh tốc – Kiểm soát tối đa hiệu suất<br>
+
+
+Máy được trang bị hai cấp tốc độ (nhanh – chậm) giúp tối ưu cho từng công việc:<br>
+
+Tốc độ thấp: dùng để vặn vít, siết bulong cần lực cao.<br>
+
+Tốc độ cao: phù hợp cho khoan nhanh và công việc nhẹ.<br><br>
+5. Thiết kế nhỏ gọn, trọng lượng chỉ 0.7kg<br>
+
+Thân máy gọn, tay cầm cao su chống trượt, tạo cảm giác chắc chắn khi cầm nắm. Trọng lượng nhẹ giúp người dùng làm việc lâu không mỏi tay, đặc biệt thích hợp cho công việc trên cao hoặc không gian hẹp.
+<br><br>
+6. Pin 16V dung lượng cao – Sạc nhanh, làm việc liền mạch<br>
+
+Combo gồm 2 pin 16V kèm sạc nhanh 1.5A, đảm bảo thời gian sử dụng liên tục, không gián đoạn công việc.<br><br>
+Ứng dụng thực tế của máy chuyên vít HUKAN G1-CVT345<br>
+
+- Dùng trong thi công nội thất, lắp ráp tủ, kệ, cửa.<br>
+
+- Sử dụng tại xưởng cơ khí, xưởng gỗ hoặc công trình dân dụng.<br>
+
+- Phù hợp với thợ chuyên nghiệp, kỹ thuật viên sửa chữa điện máy, hoặc người dùng DIY muốn có công cụ mạnh mẽ, gọn nhẹ.<br><br>
+Vì sao nên chọn máy chuyên vít HUKAN G1-CVT345<br>
+
+- Hiệu năng mạnh – độ bền cao – thiết kế chuyên nghiệp.<br>
+
+- Giá thành cạnh tranh, phù hợp với mọi nhu cầu sử dụng.<br>
+
+- Bảo hành chính hãng 6 tháng, đảm bảo an tâm tuyệt đối khi sử dụng.<br>
+
+- Hỗ trợ phụ kiện chính hãng HUKAN giúp máy hoạt động tối ưu và lâu dài.<br>
+
+
+
+
+`
+    },
+
+        {
+      id: 14,
+      name: "Thân Máy Cưa Xích Pin 12 Inch HUKAN (GEN1) G1-C012BT | Công suất 1100W, 21V, Động Cơ Không Chổi Than, Tốc độ: 3000V/P",
+      price: "726.000đ",
+      oldPrice: "845.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm7039jjx5abe8.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fv8sq9ted.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703ft9ieq057.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fsm27eta7.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fk7l91cb0.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fkrludcd4.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fngetc17f.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703fopzgn787.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm703g0zpnus95.webp",
+      ],
+      desc: `Giới thiệu tổng quan:
+
+Máy cưa xích Hukan G1-C012BT trang bị động cơ không chổi than hiện đại giúp máy vận hành êm ái, ít hao mòn và kéo dài tuổi thọ. Công suất 1100W kết hợp với tốc độ không tải 3000 vòng/phút mang đến khả năng cưa nhanh, mạnh mẽ, đáp ứng tốt các công việc cưa lớn hoặc chuyên nghiệp. <br><br>
+Lam xích dài 12 inch phù hợp cho nhiều công việc cưa lớn như tỉa cây thân to hoặc chuẩn bị nguyên liệu gỗ. Pin 21V giúp bạn linh hoạt thao tác ở nhiều địa điểm mà không bị giới hạn bởi dây điện.
+<br><br>
+Những điểm nổi bật của sản phẩm:<br>
+
+- Công suất 1100W Mang lại lực mạnh mẽ giúp cưa cắt hiệu quả trên nhiều loại vật liệu gỗ lớn.<br>
+
+- Điện áp pin 21V<br>
+
+- Nguồn điện ổn định giúp máy hoạt động liên tục và bền bỉ.<br>
+
+- Tốc độ không tải 3000 vòng/phút<br>
+
+- Đảm bảo khả năng vận hành ổn định, phù hợp với công việc cưa chuyên nghiệp.<br>
+
+- Lam xích dài 12 inch<br>
+
+- Tăng diện tích cắt, giúp rút ngắn thời gian làm việc.<br>
+
+- Động cơ không chổi than<br>
+
+- Tăng tuổi thọ máy, giảm tiếng ồn và tiết kiệm năng lượng.<br><br>
+Ai nên mua sản phẩm này:<br>
+
+ - Thợ làm vườn và lâm nghiệp cần máy cưa công suất lớn để xử lý cây to chuyên nghiệp.<br>
+
+ - Chủ nhà có khu vườn rộng muốn tự tay chăm sóc cây cảnh và chuẩn bị củi.<br>
+
+ - Người làm công trình xây dựng hoặc bảo trì cần máy mạnh mẽ, bền bỉ phục vụ công việc.<br><br>
+ Lưu ý an toàn khi dùng:<br>
+
+ - Luôn đeo kính bảo hộ, găng tay và các thiết bị bảo hộ cá nhân khi vận hành máy.<br>
+
+ - Kiểm tra kỹ lưỡi xích và pin trước khi sử dụng để tránh sự cố ngoài ý muốn.<br>
+
+ - Không vận hành máy trong điều kiện ẩm ướt hoặc gần các vật dễ cháy nổ để đảm bảo an toàn.<br><br>
+ Bảo trì bảo dưỡng:<br>
+
+- Vệ sinh lưỡi xích sau mỗi lần sử dụng để tránh gỉ sét và duy trì độ sắc bén.<br>
+
+- Sạc pin đúng quy trình, tránh để pin cạn kiệt hoàn toàn gây giảm tuổi thọ.<br>
+
+- Bảo quản máy nơi khô ráo, tránh va đập mạnh và nhiệt độ cao để giữ thiết bị bền lâu.<br>
+
+`
+    },
+
+        {
+      id: 15,
+      name: "Khoan bê tông Pin 21V Hukan G1-KBT2707 (chưa Pin & Sạc)",
+      price: "1.490.000đ",
+      oldPrice: "1.290.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmiegetobvgke3.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmieghbc3air67.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmiegk204vf38b.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmiegm7ip152fa.webp",
+        
+      ],
+      desc: `
+      Khoan bê tông Pin 21V Hukan G1-KBT2707 Brushless
+      <br><br>
+      Là máy khoan búa không dây thế hệ HUKAN thiết kế cho công việc khoan, đục bê tông và thi công nặng nhẹ tại công trình. Máy trang bị động cơ Brushless (không chổi than), chạy pin 21V chuẩn M21, cho hiệu năng cao, ít sinh nhiệt và tuổi thọ motor kéo dài. Với lực búa mạnh 2.3J, tốc độ va đập đến 0–5000 bpm và khả năng khoan tối đa 26 mm, G1-KBT2707 là lựa chọn phù hợp cho thợ xây, thợ điện, thợ nước và đội thi công chuyên nghiệp.
+<br><br>
+THÔNG SỐ KỸ THUẬT:<br>
+
+- Động cơ Brushless (không chổi than): hiệu suất cao, tiêu thụ điện tối ưu, bền hơn động cơ chổi than.<br>
+
+- Nguồn: Pin 21V (chân M21) — tương thích hệ pin M21 phổ biến.<br>
+
+- Lực búa: 2.3J — khả năng đục phá, khoan bê tông tốt hơn phiên bản lực thấp.<br>
+
+- Tốc độ va đập: 0–5000 bpm, tốc độ không tải: 0–1500 rpm — kiểm soát chính xác lực khoan và đục.<br>
+
+- Khả năng khoan: tối đa 26 mm (tùy vật liệu và mũi khoan).<br>
+
+- Dùng mũi: SDS-Plus (thông dụng, gài mũi 14 mm thường dùng).<br>
+
+- Thiết kế: gọn, cân bằng, tay cầm chống trượt, dễ thao tác trên cao hoặc không gian chật hẹp.<br>
+
+- Đóng gói: hộp carton, máy (phụ kiện tùy gói bán hàng).<br>
+
+- Bảo hành: 6 tháng — hỗ trợ kỹ thuật và đổi/trả theo chính sách.<br><br>
+Công dụng và ứng dụng Hukan G1-KBT2707:<br>
+
+- Khoan bê tông, khoan tường, khoan lỗ chờ cho ống điện/ống nước.<br>
+
+- Đục, phá lớp ốp, tháo dỡ gạch, rãnh tường trong thi công nội thất và sửa chữa.<br>
+
+- Lắp đặt phụ kiện xây dựng: khoan lỗ gắn tắc kê, bắt bulong, treo điều hòa, kệ, lan can.<br>
+
+- Sử dụng tại công trình, nhà dân, công trường sửa chữa, xưởng cơ khí nhẹ — phù hợp cho thợ xây, thợ điện, thợ ống nước, thợ nội thất.
+<br>
+- Ưu tiên cho các công việc cần di động, không cần dây nguồn, hoạt động ở vị trí xa nguồn điện.<br><br>
+Hướng dẫn sử dụng (chi tiết, an toàn) Hukan G1-KBT2707:<br>
+
+1. Chuẩn bị pin & sạc: sạc pin M21 đầy trước lần đầu dùng; sử dụng sạc chính hãng hoặc tương thích có BMS để bảo vệ cell.<br>
+
+2. Chọn mũi khoan phù hợp: dùng mũi SDS-Plus cho bê tông; chọn mũi thép/gỗ khi khoan vật liệu tương ứng; kích thước mũi không vượt quá 26 mm theo khuyến nghị.
+<br>
+3. Chuyển chế độ: máy có chế độ khoan thường, khoan búa và đục — chọn chế độ phù hợp trước khi khoan.
+<br>
+4. Mồi & vị trí: đánh dấu vị trí khoan, cố định chi tiết nếu cần; bắt đầu khoan ở tốc độ thấp để định tâm rồi tăng dần.
+<br>
+5. Áp lực khoan: để máy hoạt động bằng lực búa; không ấn quá mạnh gây quá tải motor và mài mũi khoan nhanh.
+<br>
+6. Làm mát & nghỉ: trong trường hợp khoan liên tục lớn, cho máy nghỉ để motor và pin nguội; sử dụng pin phụ khi cần làm việc liên tục.
+<br>
+7. An toàn cá nhân: luôn đeo kính bảo hộ, khẩu trang chống bụi, găng tay và mũ bảo hộ khi khoan bê tông; giữ khoảng cách an toàn với người xung quanh.
+<br>
+8. Bảo dưỡng: lau sạch bụi, kiểm tra chuck và mũi khoan; kiểm tra tình trạng pin; thay phụ tùng hao mòn kịp thời.
+<br>
+9. Bảo hành: giữ hóa đơn, phiếu bảo hành 6 tháng để được hỗ trợ khi cần.
+
+`
+    },
+
+    {
+      id: 16,
+      name: "Máy chuyên vít búa cải tiến HUKAN G1-S230sive, Lực siết 230 - 260Nm MAX, 4 tốc độ, 4 chế độ (chưa bao gồm PIN)",
+      price: "717.000đ",
+      oldPrice: "830.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gozqobdabcf.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gp3bjnbb496.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gp6katxc8d0.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gp6n7in0l4f.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8gp6mehkhw7f.webp",
+        
+      ],
+      desc: `
+THÔNG TIN SẢN PHẨM: <br>
+
+   - Tên sản phẩm: Thân máy chuyên vít búa cải tiến HUKAN G1-S230sive, Lực siết 230-260Nm MAX, 4 tốc độ, 4 chế độ<br>
+
+   - Thương hiệu: HUKAN<br>
+
+   - Thân máy chuyên vít đầu 1/4 (GEN1 LUX) - F<br>
+
+   * Động cơ không chổi than<br>
+
+   * Cò điều tốc vô cấp<br>
+
+   * Điện áp pin: 21<br>
+
+   * Lực siết : 260N.m<br>
+
+   * Tốc độ không tải: 0 - 1400/2000/2600/3300 r/min<br>
+
+   * 4 Chế độ thông minh<br>
+
+   * Bảo hành 6 tháng<br><br>
+KHUYẾN CÁO :<br>
+
+   - Không sử dụng ngoài mục đích của sản phẩm.<br>
+
+   - Khi thao tác vui lòng xác nhận điểm an toàn xung quanh.<br>
+
+   - Trang thiết bị an toàn như kính bao hộ, khi thao tác.<br>
+
+   - Không sử dụng quá năng lực cho phép của sản phẩm.<br><br>
+CAM KẾT CHÍNH HÃNG<br>
+
+- Giá luôn tốt<br>
+
+- Chất liệu, kiểu dáng giống với hình ảnh và mô tả sản phẩm<br>
+
+- Tư vấn nhiệt tình, chu đáo<br>
+
+- Xử lý đơn hàng nhanh chóng trong 24h<br>
+
+`
+    },
+
+    {
+      id: 17,
+      name: "MÁY CƯA XÍCH PIN 12 INCH G1-CKD1203 (Không bao gồm PIN)",
+      price: "1.379.000đ",
+      oldPrice: "1.268.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6y7avc8qgxdf.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6ybe996zv38a.webp",   
+      ],
+      desc: `
+THÂN MÁY CƯA XÍCH PIN 12INCH G1-CKD1203<br><br>
+
+ Giới thiệu tổng quan:<br>
+
+Hukan G1-CKD1203-T là máy cưa xích chạy pin 21V được trang bị động cơ không chổi than hiện đại, giúp tăng tuổi thọ và giảm hao tổn năng lượng. Sản phẩm có tốc độ không tải lên đến 6000 vòng/phút và tốc độ cắt đạt 12 m/s, đảm bảo khả năng cắt nhanh, chính xác trên nhiều loại vật liệu khác nhau.
+
+Máy còn có thiết kế nối dài điều chỉnh được lên tới 32.5cm giúp tăng phạm vi làm việc, phù hợp với nhiều nhu cầu sử dụng khác nhau từ cưa cành cây đến cắt gỗ nhỏ trong gia đình hoặc khu vườn.<br><br>
+Những điểm nổi bật của sản phẩm:<br>
+
+- Động cơ không chổi than: Tăng hiệu suất làm việc, giảm tiếng ồn và kéo dài tuổi thọ máy.<br>
+
+- Điện áp pin 21V: Cung cấp sức mạnh ổn định và thời gian sử dụng lâu dài.<br>
+
+- Tốc độ không tải 0-6000 rpm: Giúp máy hoạt động mạnh mẽ, đáp ứng tốt các yêu cầu cắt khó khăn.<br>
+
+- Tốc độ cắt 12 m/s: Cho khả năng cắt nhanh, mượt mà, tiết kiệm thời gian.<br>
+
+- Lam xích dài 12 inch: Phù hợp để cưa các khúc gỗ vừa và nhỏ một cách hiệu quả và an toàn.<br><br>
+Ai nên mua sản phẩm này:<br>
+
+ - Người làm vườn, chăm sóc cây cảnh cần một công cụ cắt gọn nhẹ, mạnh mẽ để xử lý cành cây và gỗ nhỏ.<br>
+
+ - Thợ xây dựng hoặc thợ mộc cần máy cưa xích tiện lợi, dễ di chuyển cho các công việc ngoài công trường.<br>
+
+ - Gia đình muốn sắm dụng cụ đa năng để tự làm các công việc sửa chữa, cắt tỉa đơn giản tại nhà.<br><br>
+ Lưu ý an toàn khi dùng:<br>
+
+ Luôn đeo kính bảo hộ và găng tay khi vận hành để tránh bị thương do mảnh vụn hoặc xích cưa bắn ra.<br>
+
+ Kiểm tra kỹ lam xích và hệ thống an toàn trước khi sử dụng để đảm bảo máy hoạt động ổn định.<br>
+
+ Không dùng máy trong môi trường ẩm ướt hoặc gần nguồn nước để tránh nguy cơ điện giật.<br><br>
+ Bảo trì bảo dưỡng:<br>
+
+ - Vệ sinh sạch sẽ lam xích và thân máy sau mỗi lần sử dụng để loại bỏ bụi bẩn và dầu nhớt dư thừa.<br>
+
+ - Kiểm tra và căng lại xích thường xuyên để đảm bảo hiệu suất cắt tốt nhất và tránh nguy hiểm khi vận hành.<br>
+
+ - Lưu trữ nơi khô ráo, tránh va đập mạnh để bảo vệ động cơ và các linh kiện bên trong.<br><br>
+ Kết luận:<br>
+
+Hukan G1-CKD1203-T là lựa chọn tuyệt vời cho bạn khi cần một chiếc máy cưa xích pin mạnh mẽ, linh hoạt với thiết kế hiện đại và hiệu suất cao. Máy phù hợp cho nhiều công việc từ chăm sóc cây cảnh đến công việc xây dựng nhỏ gọn, giúp bạn hoàn thành nhiệm vụ nhanh chóng và an toàn.
+
+
+
+`
+    },
+
+    {
+      id: 18,
+      name: "Máy Mài Pin Mini Hukan G2-C101MN (Gen 2), Động Cơ Không Chổi Than, 3 Cấp Tốc Độ 12000V/P",
+      price: "799.000đ",
+      oldPrice: "968.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6yve9gg7wic2.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6ywsqxcf0gcc.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6ywsqxt9tv52.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm6ywsr5gl4x2a.webp",
+        
+      ],
+      desc: `
+      Máy cắt pin mini HUKAN G2-C101MN Gen 2 - dòng sản phẩm hot nhất phân khúc mini, chất lượng chuẩn hàng hãng.
+<br><br>
+🔶 THÔNG SỐ KỸ THUẬT:<br>
+
+- Động cơ không chổi than (Brushless Motor) siêu bền, ít hao mòn, tuổi thọ dài.<br>
+
+- Công suất mạnh mẽ với tốc độ không tải tối đa 12.000 vòng/phút.<br>
+
+- Tùy chỉnh 3 cấp tốc độ thông minh phù hợp với nhiều loại vật liệu cắt:<br>
+
+         + Cấp 1: 0-8000 vòng/phút<br>
+
+         + Cấp 2: 0-10000 vòng/phút<br>
+
+         + Cấp 3: 0-12000 vòng/phút<br>
+
+- Lưỡi cắt đường kính 75-100mm, đáp ứng đa dạng nhu cầu gia công.<br>
+
+- Trọng lượng chỉ 0.8kg, nhỏ gọn, dễ thao tác.<br>
+
+- Nguồn pin 21V Lithium-ion mạnh mẽ, bền bỉ.<br><br>
+🔶 ỨNG DỤNG PHÙ HỢP:<br>
+
+- Cắt gạch tường, tạo rãnh, cắt gạch men<br>
+
+- Mài, cắt kim loại mỏng, nhôm, sắt<br>
+
+- Đánh bóng vật liệu cơ khí hoặc làm mộc<br>
+
+- Thi công điện nước, lắp đặt dân dụng<br>
+
+- Làm DIY tại nhà hoặc đem theo công trình<br>
+
+Bảo hành chính hãng 12 tháng.<br><br>
+
+
+`
+    },
+
+    {
+      id: 19,
+      name: "Máy mài, Máy cắt pin Hukan G1-AG5700S, Chân pin phổ thông, 3 Cấp tốc độ, Động cơ Không chổi than",
+      price: "796.000đ",
+      oldPrice: "653.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqnsbcxkw89.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqr6ldpmp7e.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqv1u9wqof0.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqv1wks9b2c.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqv2as2yt53.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqv1mjsb37c.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mm8eqv2nru2pee.webp",
+      ],
+      desc: `
+Thân máy mài pin HUKAN G1-AG5700s là thiết bị không thể thiếu trong bộ công cụ của thợ cơ khí, xây dựng, điện lạnh hay DIY tại nhà. Được trang bị những công nghệ ưu việt cùng thiết kế gọn nhẹ, chắc chắn – sản phẩm mang đến hiệu quả vượt trội trong công việc mài, cắt, đánh bóng trên nhiều vật liệu.
+<br><br>
+Ưu điểm nổi bật của máy mài pin HUKAN G1-AG5700s
+
+1. Động cơ không chổi than bền bỉ, hiệu suất cao<br>
+
+HUKAN G1-AG5700s sử dụng motor không chổi than (Brushless Motor), giúp giảm ma sát, tăng tuổi thọ động cơ và tiết kiệm điện năng. Đồng thời, động cơ này giúp máy vận hành êm ái, ít nóng, đảm bảo độ bền lâu dài ngay cả khi làm việc liên tục
+<br><br>
+2. Tốc độ linh hoạt – Đáp ứng mọi nhu cầu<br>
+
+Tốc độ không tải: 0 – 3700 / 5600 / 6700 vòng/phút, dễ dàng thích nghi với từng loại vật liệu và mục đích sử dụng: từ mài sắc cạnh sắt thép, inox, gạch đá đến đánh bóng bề mặt hoặc cắt vật liệu mỏng.
+<br><br>
+3. Đĩa mài 100mm – Kích thước phổ thông<br>
+
+Được trang bị đĩa mài kích thước tiêu chuẩn 100mm, sản phẩm tương thích với đa số phụ kiện máy mài trên thị trường, dễ thay thế và tối ưu chi phí sử dụng.
+<br><br>
+4. Thiết kế công thái học, dễ thao tác<br>
+
+Tay cầm cao su chống trượt kết hợp nút công tắc bố trí hợp lý giúp người dùng cầm nắm thoải mái, thao tác chuẩn xác. Trục chính M10 thông dụng dễ dàng lắp đĩa và tháo lắp nhanh chóng với khóa trục tiện dụng.
+<br><br>
+5. Gọn nhẹ, ít tiếng ồn, phù hợp nhiều không gian<br>
+
+Với trọng lượng tối ưu, máy không gây mỏi khi cầm lâu. Tiếng ồn thấp phù hợp cho thi công trong khu dân cư, nhà ở hoặc nhà xưởng khép kín.
+<br><br>
+6. Tích hợp nhiều tính năng<br>
+
+Chống sốc đá, khởi động mềm, chống khởi động lại<br><br>
+Ứng dụng của máy mài pin HUKAN<br>
+
+- Mài mịn cạnh kim loại, gạch đá, thép không gỉ <br>
+
+- Cắt tôn mỏng, ống nhôm, sắt hộp, thép nhẹ <br>
+
+- Đánh bóng bề mặt vật liệu <br>
+
+- Dùng trong thi công công trình, sửa chữa dân dụng, chế tạo cơ khí hoặc làm đồ DIY <br><br>
+Tại sao nên chọn HUKAN G1-AG5700s?<br>
+
+- Động cơ không chổi than tiết kiệm điện và bền hơn <br>
+
+- Tốc độ đa dạng, thao tác dễ dàng <br>
+
+- Thiết kế hiện đại, an toàn và linh hoạt <br>
+
+- Sản phẩm chính hãng HUKAN – thương hiệu thiết bị cầm tay uy tín <br>
+
+- Phù hợp với thợ chuyên nghiệp lẫn người dùng cá nhân<br>
+
+
+
+
+`
+    },
+
+    {
+      id: 20,
+      name: "Khoan pin HUKAN G3- Z1800 / 3 chức năng / Tắt mở anti_kickback /-Tạo xung / Lực siết 125Nm",
+      price: "2.990.000đ",
+      oldPrice: "3.165.000đ",
+      categoryName: "HUKAN",
+      images: [
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifvamxyuite2.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifvamy0939ae.webp",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-81ztc-mmifvamvjrb7b8.webp",
+        
+      ],
+      desc: `
+🔶 Tính năng : Tạo xung , Antikick Back On/Off , tắt / mở đèn chủ động ... <br>
+
+Máy khoan Pin 21V Hukan HM21-G3-Z1800 là lựa chọn hàng đầu cho thợ chuyên nghiệp và người dùng DIY. Sở hữu động cơ brushless không chổi than, thiết bị mang lại hiệu suất khoan mạnh mẽ với mô-men xoắn lên tới 125Nm, tối ưu cho nhiều công việc khoan và vặn vít.
+<br><br>
+🔶 THÔNG TIN SẢN PHẨM<br>
+
+- Tên sản phẩm: Máy khoan pin 13MM ( có khóa trục ) G3- Z1800<br>
+
+- Thương hiệu: HUKAN<br>
+
+- Xuất xứ: Trung Quốc<br><br>
+🔶 THÔNG SỐ KỸ THUẬT<br>
+
+✅ 3 chế độ: Khoan – Khoan búa – Vặn vít – Xử lý linh hoạt mọi công việc từ gia đình đến công trình<br>
+
+✅ Động cơ không chổi than (BLDC) – Bền bỉ, mạnh mẽ, giảm hao mòn, ít tỏa nhiệt hơn so với động cơ thường<br>
+
+✅ Điện áp pin 21V – Công suất cao, hoạt động ổn định suốt thời gian dài<br>
+
+✅ Tốc độ không tải lên đến 2066 vòng/phút – Tăng hiệu suất làm việc, khoan nhanh và mượt hơn<br>
+
+✅ Lực siết cực đại 125N.m – Khoan mạnh mẽ trên nhiều vật liệu như gỗ, sắt, bê tông mỏng<br>
+
+✅ Thiết kế chắc chắn, cầm nắm thoải mái – Giúp thao tác dễ dàng, không gây mỏi tay<br><br>
+🔶 Ứng dụng của máy khoan Pin Hukan HM21-G3-Z1800<br>
+
+Máy khoan Hukan HM21-G3-Z1800 là thiết bị đa năng, phù hợp với nhiều ngành nghề:<br><br>
+✅Xây dựng: Khoan rút lõi công trình, khoan bê tông, tường, gạch men.<br>
+
+✅Cơ khí: Lắp đặt, sửa chữa máy móc, khung kim loại.<br>
+
+✅Mộc: Gia công gỗ, lắp ráp nội thất.<br>
+
+✅DIY và gia dụng: Khoan lắp thiết bị, sửa chữa trong gia đình.
+
+
+`
+    },
+
+    
+
+
+
+
+  ];
+
+  // ===== GET ID =====
+  const id = new URLSearchParams(window.location.search).get("id");
+  const product = products.find(p => p.id == id);
+  const btnAdd = document.querySelector(".add-cart-btn");
+
+if (btnAdd) {
+  btnAdd.dataset.id = product.id;
+  btnAdd.dataset.name = product.name;
+  btnAdd.dataset.price = product.price;
+  btnAdd.dataset.img = product.images[0];
+}
+if (!product) {
+  alert("Không tìm thấy sản phẩm!");
+  window.location.href = "index.html";
+}
+
+  // ===== RENDER =====
+  document.getElementById("productName").innerText = product.name;
+  document.getElementById("productPrice").innerText = product.price;
+  document.getElementById("productOldPrice").innerText = product.oldPrice;
+  document.getElementById("mainImage").src = product.images[0];
+  document.getElementById("specContent").innerHTML = product.desc;
+
+  document.getElementById("breadcrumbName").innerText = product.name;
+  document.getElementById("breadcrumbCategory").innerText = product.categoryName || "Danh mục";
+
+  // ===== THUMBNAIL =====
+  const thumbList = document.getElementById("thumbnailList");
+
+  product.images.forEach((img, index) => {
+    const el = document.createElement("img");
+    el.src = img;
+
+    if(index === 0) el.classList.add("active");
+
+    el.onclick = function(){
+        currentIndex = index;
+        updateImage();
+
+      document.querySelectorAll("#thumbnailList img")
+        .forEach(i => i.classList.remove("active"));
+
+      el.classList.add("active");
+    };
+
+    thumbList.appendChild(el);
+  });
+
+  // ===== XEM THÊM =====
+ const btn = document.getElementById("toggleBtn");
+const content = document.getElementById("specContent");
+
+btn.onclick = function(){
+  content.classList.toggle("open");
+
+  if(content.classList.contains("open")){
+    content.scrollIntoView({ behavior: "smooth" });
+  }
+
+  btn.innerText = content.classList.contains("open")
+    ? "Thu gọn ▲"
+    : "Xem thêm ▼";
+};
+
+  // ===== RELATED =====
+  const relatedBox = document.getElementById("relatedList");
+
+  products
+    .filter(p => p.id !== product.id)
+    .forEach(item => {
+      const div = document.createElement("div");
+      div.className = "product-card";
+
+      div.innerHTML = `
+        <a href="product2.html?id=${item.id}">
+          <img src="${item.images[0]}">
+          <h3>${item.name}</h3>
+          <p>${item.price}</p>
+        </a>
+      `;
+
+      relatedBox.appendChild(div);
+    });
+
+  // ===== QUANTITY =====
+  const minus = document.querySelector(".minus");
+  const plus = document.querySelector(".plus");
+  const input = document.querySelector(".qty-input");
+
+  plus.onclick = () => input.value = parseInt(input.value) + 1;
+
+  minus.onclick = () => {
+    if(parseInt(input.value) > 1){
+      input.value = parseInt(input.value) - 1;
+    }
+  };
+let currentIndex = 0;
+
+const mainImage = document.getElementById("mainImage");
+const nextBtn = document.querySelector(".main-btn.next");
+const prevBtn = document.querySelector(".main-btn.prev");
+
+function updateImage() {
+  mainImage.style.opacity = 0;
+mainImage.style.transform = "scale(0.95)";
+
+setTimeout(() => {
+  mainImage.src = product.images[currentIndex];
+  mainImage.style.opacity = 1;
+  mainImage.style.transform = "scale(1)";
+}, 150);
+  mainImage.style.transform = "scale(0.95)";
+    setTimeout(() => {
+    mainImage.src = product.images[currentIndex];
+    mainImage.style.opacity = 1;
+    mainImage.style.transform = "scale(1)";
+  }, 150);
+    // active thumb
+  document.querySelectorAll("#thumbnailList img")
+    .forEach((img, i) => {
+      img.classList.toggle("active", i === currentIndex);
+    });
+
+}
+
+nextBtn.onclick = () => {
+  currentIndex++;
+  if (currentIndex >= product.images.length) currentIndex = 0;
+  updateImage();
+};
+
+prevBtn.onclick = () => {
+  currentIndex--;
+  if (currentIndex < 0) currentIndex = product.images.length - 1;
+  updateImage();
+};
+});
+</script>
+<script src="assets/js/main.js"></script>
+  <!-- Mobile Menu -->
+<!-- FLOATING MENU MOBILE -->
+<div class="fab-container">
+  <div class="fab-button" id="fabBtn">☰</div>
+
+  <div class="fab-item item4">
+    <a href="https://zalo.me/0366048028" target="_blank">
+  <img src="https://cdn.haitrieu.com/wp-content/uploads/2022/01/Logo-Zalo-Arc.png" width="50">
+    </a>
+</div>
+
+<div class="fab-item item3">
+  <a href="https://www.facebook.com/ienlanhhoangsang.2024" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/previews/018/930/698/original/facebook-logo-facebook-icon-transparent-free-png.png" width="80">
+  </a>
+</div>
+
+<div class="fab-item item2">
+  <a href="https://shopee.vn/donhathaosx?entryPoint=ShopBySearch&searchKeyword=hoang%20sang" target="_blank">
+    <img src="https://freelogopng.com/images/all_img/1656180674shopee-logo-transparent.png" width="50">
+  </a>
+</div>
+<div class="fab-item item1">
+  <a href="https://www.tiktok.com/@hoangsangreationpower" target="_blank">
+    <img src="https://static.vecteezy.com/system/resources/thumbnails/042/127/139/small_2x/square-tiktok-logo-on-a-transparent-background-free-png.png" width="65">
+  </a>
+</div>
+</div>
+
+<div class="overlay" id="fabOverlay"></div>
+
+<script>
+const fabBtn = document.getElementById("fabBtn");
+const fabContainer = document.querySelector(".fab-container");
+const fabOverlay = document.getElementById("fabOverlay");
+
+fabBtn.onclick = () => {
+  fabContainer.classList.toggle("open");
+  fabOverlay.classList.toggle("show");
+
+  fabBtn.innerText = fabContainer.classList.contains("open") ? "✕" : "☰";
+};
+
+fabOverlay.onclick = () => {
+  fabContainer.classList.remove("open");
+  fabOverlay.classList.remove("show");
+  fabBtn.innerText = "☰";
+};
+</script>
+
+<div class="overlay" id="overlay"></div>
+  <footer class="footer">
+  <div class="container footer-top">
+
+    <div class="footer-col">
+      <h4>Tổng đài hỗ trợ</h4>
+      <p>Gọi mua: <b>0366.048.028</b></p>
+      <p>Khiếu nại: <b>0366.048.028</b></p>
+      <p>Bảo hành: <b>0366.048.028</b></p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Về công ty</h4>
+      <a href="#">Giới thiệu</a>
+      <a href="#">Tuyển dụng</a>
+      <a href="#">Liên hệ</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Thông tin khác</h4>
+      <a href="#">Chính sách bảo hành</a>
+      <a href="#">Chính sách đổi trả</a>
+      <a href="#">Hướng dẫn mua hàng</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>Kết nối</h4>
+      <div class="socials">
+        <span>Facebook</span>
+        <span>Shopee</span>
+        <span>Zalo</span>
+      </div>
+    </div>
+
+  </div>
+  <!-- Mobile Menu -->
+<!-- FLOATING MENU MOBILE -->
+
+<div class="overlay" id="overlay"></div>
+
+  <div class="footer-bottom">
+    <p>© 2026 Vật Tư - Điện Lạnh Hoàng Sang</p>
+    <p>Địa chỉ: Đường Bình Giả, Phường Tân Thành, TP. Hồ Chính Minh - Việt Nam</p>
+  </div>
+</footer>
+
+
+<script>
+const list = document.getElementById("thumbnailList");
+const btnLeft = document.querySelector(".thumb-btn.left");
+const btnRight = document.querySelector(".thumb-btn.right");
+
+if (list && btnLeft && btnRight) {
+  btnRight.onclick = () => list.scrollLeft += 150;
+  btnLeft.onclick = () => list.scrollLeft -= 150;
+};
+</script>
+
+<!-- POPUP -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+
+    <span class="close-btn" onclick="closeLogin()">✕</span>
+
+<input type="text" id="loginUser" placeholder="Tên đăng nhập">
+<input type="password" id="loginPass" placeholder="Mật khẩu">
+
+    <div class="login-options">
+      <a href="#">Quên mật khẩu?</a>
+    </div>
+
+<div class="login-actions">
+  <button class="btn-login" onclick="handleLogin()">Đăng nhập</button>
+  <button class="btn-register" onclick="handleRegister()">Đăng ký</button>
+</div>
+<p id="loginMessage" style="color:red; font-size:13px;"></p>
+<div class="social-login google" onclick="loginGoogle()">
+  <img src="https://developers.google.com/identity/images/g-logo.png" width="20">
+   <span>Đăng nhập Google</span>
+    </div>
+</div>
+</div>
+
+</body>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+<script src="assets/js/auth.js"></script>
+</html>
